@@ -191,8 +191,8 @@ A([[Rr('werx'),264],[1430,264],[1430,404],[1470,404]],{dash:1,both:1});
  [[-14,-10],[-16,4],[-6,14],[8,14],[14,-2],[2,-15]].forEach(([x,y])=>{hub.append('line').attr('x2',x).attr('y2',y);hub.append('circle').attr('cx',x).attr('cy',y).attr('r',2.4)});hub.append('circle').attr('r',4.5);
  txt(dm,50,22,'DATA',{fs:15,fw:800,c:'#fff'});txt(dm,50,38,'MANAGER',{fs:15,fw:800,c:'#fff'});dm.append('rect').attr('x',50).attr('y',41).attr('width',112).attr('height',3).attr('fill','url(#tgwg)');
  txt(g,240,792,'TGW Data Manager',{fs:15,fw:800});txt(g,240,812,'Data Contracts und Data Products: verwalten, versionieren, über Unity Catalog durchsetzen',{fs:12,c:C.mute});
- [['Data Contracts',1242],['Data Products',1352],['Versionierung',1462]].forEach(([n,x])=>{const p=g.append('g').attr('transform',`translate(${x},779)`);
-   p.append('rect').attr('width',100).attr('height',32).attr('rx',16).attr('fill',C.card).attr('stroke',C.cardb);txt(p,50,21,n,{fs:12,fw:600,a:'middle'})})}
+ [['Data Contracts','ODCS 3.2.0',1126],['Data Products','ODPS 1.1.0',1274],['Versionierung','SemVer 2.0.0',1422]].forEach(([n,v,x])=>{const p=g.append('g').attr('transform',`translate(${x},773)`);
+   p.append('rect').attr('width',140).attr('height',44).attr('rx',12).attr('fill',C.card).attr('stroke',C.cardb);txt(p,70,19,n,{fs:12,fw:800,a:'middle'});txt(p,70,35,v,{fs:11,fw:600,c:C.blue,a:'middle'})})}
 // Band: Plattform
 {const g=gB.append('g');g.append('rect').attr('x',28).attr('y',840).attr('width',1544).attr('height',62).attr('rx',14).attr('fill',C.col);
  txt(g,46,876,'Plattform',{fs:12,fw:800,c:C.blue});
