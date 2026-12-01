@@ -1,0 +1,32 @@
+[
+ {
+  "id": "full-ist",
+  "html": "cloud-data-platform-vision.html",
+  "state": "ist",
+  "title": "Overview \u00b7 Current state"
+ },
+ {
+  "id": "full-target",
+  "html": "cloud-data-platform-vision.html",
+  "state": "target",
+  "title": "Overview \u00b7 Target with atvise"
+ },
+ {
+  "id": "onprem-ist",
+  "html": "onprem-data-architecture.html",
+  "state": "ist",
+  "title": "On-Premises \u00b7 Current state"
+ },
+ {
+  "id": "onprem-target",
+  "html": "onprem-data-architecture.html",
+  "state": "target",
+  "title": "On-Premises \u00b7 Target with atvise"
+ },
+ {
+  "id": "cloud",
+  "html": "cloud-architecture.html",
+  "state": "ist",
+  "title": "Cloud"
+ }
+]

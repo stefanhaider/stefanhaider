@@ -1,7 +1,6 @@
 # Export: draw.io and Visio
 
-- `Cloud-Data-Platform-Architecture.drawio`: two pages, "Current state" and "Target with atvise"
-- `Cloud-Data-Platform-Architecture.vsdx`: same two pages for Microsoft Visio
+- `Cloud-Data-Platform-Architecture.drawio` and `.vsdx`, five pages each: Overview (current, target), On-Premises (current, target), Cloud
 
 Both files are generated from `../cloud-data-platform-vision.html`, so they always match the web poster.
 
@@ -9,7 +8,8 @@ Both files are generated from `../cloud-data-platform-vision.html`, so they alwa
 
 ```bash
 cd architektur
-node export/tools/extract.js cloud-data-platform-vision.html export/build   # reads geometry, texts, logos
+python export/tools/views.py                                            # sub views from the poster
+node export/tools/extract.js export/tools/pages.json export/build       # reads geometry, texts, logos
 python export/tools/build.py <folder with an unpacked Visio template .vsdx>
 ```
 

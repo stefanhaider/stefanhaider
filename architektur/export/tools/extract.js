@@ -2,12 +2,12 @@
 // und rastert Icon-Gruppen als PNG. Aufruf: node extract.js <html> <outdir> [d3-pfad]
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 (async()=>{
-const [html,out,d3p]=process.argv.slice(2);fs.mkdirSync(path.join(out,'raster'),{recursive:true});
+const [spec,out,d3p]=process.argv.slice(2);const PAGES=JSON.parse(fs.readFileSync(spec,'utf8'));fs.mkdirSync(path.join(out,'raster'),{recursive:true});
 const b=await chromium.launch();
-for(const st of ['ist','target']){
+for(const pg of PAGES){const st=pg.id,html=pg.html,state=pg.state;
   const p=await b.newPage({viewport:{width:1700,height:1000},deviceScaleFactor:4});
   if(d3p)await p.route('**/d3.min.js',r=>r.fulfill({path:d3p,contentType:'text/javascript'}));
-  await p.goto('file://'+path.resolve(html)+'#'+st);await p.waitForTimeout(800);
+  await p.goto('file://'+path.resolve(html)+'#'+state);await p.waitForTimeout(800);
   const model=await p.evaluate(()=>{
     const svg=document.getElementById('v');const inv=svg.getScreenCTM().inverse();
     const M=el=>inv.multiply(el.getScreenCTM());
@@ -29,7 +29,7 @@ for(const st of ['ist','target']){
       }};
     walk(svg);
     const imgs={};for(const k in IMG_EXPORT)imgs[k]=IMG_EXPORT[k];
-    return {w:1600,h:930,items,sub:document.querySelector('#v text')?null:null};
+    const vb=svg.viewBox.baseVal;return {vb:[vb.x,vb.y,vb.width,vb.height],w:vb.width,h:vb.height,items};
   });
   // Deckende Ausschnitte aller Bilder und Icons (für Visio, das Transparenz nicht überall gleich darstellt)
   fs.mkdirSync(path.join(out,'opaque'),{recursive:true});

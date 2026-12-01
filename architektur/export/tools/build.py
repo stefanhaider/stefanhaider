@@ -4,11 +4,19 @@ import json, base64, os, sys, shutil, zipfile, uuid, html
 from xml.sax.saxutils import escape, quoteattr
 
 BUILD = 'export/build'; OUT = 'export'
-PAGES = [('ist', 'Current state'), ('target', 'Target with atvise')]
+PAGES = [(p['id'], p['title']) for p in json.load(open('export/tools/pages.json'))]
 NAME = 'Cloud-Data-Platform-Architecture'
 
 def img_file(it):
     return os.path.join(BUILD, it['file']) if it['t'] == 'raster' else os.path.join('logos', it['k'] + '.png')
+
+def norm(m):
+    ox, oy = m.get('vb', [0, 0])[:2]
+    for it in m['items']:
+        if 'x' in it: it['x'] -= ox; it['y'] -= oy
+        if 'pts' in it: it['pts'] = [[p[0] - ox, p[1] - oy] for p in it['pts']]
+        if 'p1' in it: it['p1'] = [it['p1'][0] - ox, it['p1'][1] - oy]; it['p2'] = [it['p2'][0] - ox, it['p2'][1] - oy]
+    return m
 
 def hexcol(c):
     if not c or not c.startswith('#'): return None
@@ -20,7 +28,7 @@ def hexcol(c):
 def drawio():
     diagrams = []
     for st, title in PAGES:
-        m = json.load(open(f'{BUILD}/model-{st}.json'))
+        m = norm(json.load(open(f'{BUILD}/model-{st}.json')))
         cells = ['<mxCell id="0"/>', '<mxCell id="1" parent="0"/>']
         n = 2
         for it in m['items']:
@@ -55,7 +63,7 @@ def drawio():
                 cells.append(f'<mxCell id="{cid}" value="" style="{style}" edge="1" parent="1"><mxGeometry relative="1" as="geometry">'
                              f'<mxPoint x="{pts[0][0]:.1f}" y="{pts[0][1]:.1f}" as="sourcePoint"/><mxPoint x="{pts[-1][0]:.1f}" y="{pts[-1][1]:.1f}" as="targetPoint"/>'
                              + (f'<Array as="points">{way}</Array>' if way else '') + '</mxGeometry></mxCell>')
-        diagrams.append(f'<diagram id="{uuid.uuid4().hex[:20]}" name={quoteattr(title)}><mxGraphModel dx="1600" dy="930" grid="0" gridSize="10" guides="1" tooltips="1" connect="0" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="930" math="0" shadow="0"><root>{"".join(cells)}</root></mxGraphModel></diagram>')
+        diagrams.append(f'<diagram id="{uuid.uuid4().hex[:20]}" name={quoteattr(title)}><mxGraphModel dx="1600" dy="930" grid="0" gridSize="10" guides="1" tooltips="1" connect="0" arrows="1" fold="1" page="1" pageScale="1" pageWidth="{int(m['w'])}" pageHeight="{int(m['h'])}" math="0" shadow="0"><root>{"".join(cells)}</root></mxGraphModel></diagram>')
     xml = f'<mxfile host="Electron" agent="build.py" version="24.0.0">{"".join(diagrams)}</mxfile>'
     open(f'{OUT}/{NAME}.drawio', 'w', encoding='utf-8').write(xml)
 
@@ -76,7 +84,7 @@ def vsdx(tpl):
     os.makedirs(os.path.join(work, 'visio', 'media'), exist_ok=True)
     media_n = 0; page_entries = []; page_rels = []; ct_pages = []
     for pi, (st, title) in enumerate(PAGES, start=1):
-        m = json.load(open(f'{BUILD}/model-{st}.json'))
+        m = norm(json.load(open(f'{BUILD}/model-{st}.json')))
         W, H = m['w'] * K, m['h'] * K
         shapes = []; prels = []; sid = 1
         def pin(x, y, w, h):
