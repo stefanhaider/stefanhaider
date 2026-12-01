@@ -79,9 +79,9 @@ schema:
       - {id: dim_description, name: description, logicalType: string, physicalType: STRING, required: false}
 
 slaProperties:
-  - {property: latency, value: 60, unit: s, description: "Von source_ts bis in Silver verfügbar, P95 (kontinuierliche Pipeline)."}
+  - {property: latency, value: 900, unit: s, description: "Von source_ts bis in Silver verfügbar; bestimmt durch den dbt-Zeitplan (Annahme: inkrementell alle 15 Minuten)."}
   - {property: retention, value: 10, unit: y}
-  - {property: frequency, value: continuous}
+  - {property: frequency, value: dbt-schedule, description: "Inkrementelles dbt-Modell, Zeitplan noch festzulegen."}
 
 team:
   name: Datenplattform-Team

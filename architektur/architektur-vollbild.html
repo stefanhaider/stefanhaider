@@ -123,7 +123,7 @@ const L=[
   {s:'emqx',t:'rt',c:'tr',p:'MQTT',d:'Live-Daten in Millisekunden bis unter 1 s',lab:'< 1 s',lx:946,ly:274},
   {s:'emqx',t:'crc',c:'tr',p:'MQTT Shared Subscription',d:'Crosser Cloud konsumiert alle Daten-Topics'},
   {s:'crc',t:'zb',c:'tr',p:'gRPC · Protobuf · 443',d:'Stream mit OAuth M2M (Service Principal)',lab:'Zerobus'},
-  {s:'zb',t:'bronze',c:'tr',xm:1220,p:'Delta-Append',d:'In der Tabelle sichtbar nach ca. 5 s (P50)',dc:'ot-telemetry-bronze',lab:'≈ 5 s',lx:1214,ly:378,la:'end'},
+  {s:'zb',t:'bronze',c:'tr',xm:1220,p:'Delta-Append',d:'Committed in Delta: P99 < 5 s ab source_ts (gemessen)',dc:'ot-telemetry-bronze',lab:'P99 < 5 s',lx:1214,ly:378,la:'end'},
   {s:'bronze',t:'silver',c:'an',p:'Lakeflow Pipelines',d:'Parsen, Dedupe per event_id, Asset-Kontext',dc:'ot-telemetry-silver'},
   {s:'silver',t:'gold',c:'an',p:'Lakeflow Pipelines',d:'Durchsatz, Verfügbarkeit, MTBF/MTTR, Durchlaufzeit'},
   {s:'gold',t:'omni',c:'an',p:'SQL Warehouse',d:'Serverless, Rechte aus Unity Catalog',lab:'SQL'},

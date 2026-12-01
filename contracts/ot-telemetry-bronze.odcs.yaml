@@ -63,12 +63,12 @@ schema:
          query: "SELECT COUNT(*) FROM intralogistik.bronze.ot_telemetry_raw WHERE ingest_ts > current_timestamp() - INTERVAL 5 MINUTES",
          mustBeGreaterThan: 0}
       - {id: end_to_end_latency, type: sql, dimension: timeliness, severity: warning,
-         description: "P95-Latenz von source_ts bis ingest_ts der letzten Stunde unter 10 Sekunden.",
-         query: "SELECT percentile(unix_millis(ingest_ts) - unix_millis(source_ts), 0.95) / 1000 FROM intralogistik.bronze.ot_telemetry_raw WHERE ingest_ts > current_timestamp() - INTERVAL 1 HOUR",
-         mustBeLessThan: 10, unit: seconds}
+         description: "P99-Latenz von source_ts bis ingest_ts (Übergabe an Zerobus) der letzten Stunde unter 5 Sekunden.",
+         query: "SELECT percentile(unix_millis(ingest_ts) - unix_millis(source_ts), 0.99) / 1000 FROM intralogistik.bronze.ot_telemetry_raw WHERE ingest_ts > current_timestamp() - INTERVAL 1 HOUR",
+         mustBeLessThan: 5, unit: seconds}
 
 slaProperties:
-  - {property: latency, value: 30, unit: s, description: "Von source_ts bis in der Tabelle sichtbar, P95 (Zerobus-Doku: P50 ≤ 5 s, P95 ≤ 30 s)."}
+  - {property: latency, value: 5, unit: s, description: "Von source_ts bis in Delta committed, P99 (gemessen)."}
   - {property: retention, value: 90, unit: d, description: "Bronze wird nach 90 Tagen gelöscht; Silver hält die Historie."}
 
 team:
