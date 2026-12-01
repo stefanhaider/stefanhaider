@@ -70,7 +70,7 @@ h1{font-weight:800;font-size:clamp(20px,2.2vw,28px);line-height:1.05;margin:0;ma
     <button type="button" id="fs" aria-pressed="false">Vollbild</button>
   </div>
   <div class="wrap">
-    <svg id="plan" viewBox="0 0 1800 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Netzplan Zielbild: Steuerungen liefern per OPC UA an atvise, atvise publiziert per MQTT an den Broker, Crosser in der DMZ sammelt OT-Daten sowie WMS- und CMMS-Daten und sendet per MQTTS an EMQX in der Cloud. Crosser Serving schreibt den Live-Zustand per PostgreSQL nach Lakebase, den die WERX Apps lesen. Crosser Ingest schreibt per Zerobus nach Databricks Bronze; dbt baut Silver, Gold und Live-Views, die WERX Analytics mit Omni nutzt."></svg>
+    <svg id="plan" viewBox="0 0 1800 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Netzplan Zielbild: Steuerungen liefern per OPC UA an atvise, atvise publiziert per MQTT an den Broker, Crosser in der DMZ sammelt OT-Daten sowie WMS- und CMMS-Daten und sendet per MQTTS an EMQX in der Cloud. Crosser Serving schreibt den Live-Zustand per PostgreSQL nach Lakebase, den die WERX Apps lesen. Crosser Ingest schreibt per Zerobus ins Lakehouse; dbt-Projekte bauen dort die Gold-Modelle. Live-Views kombinieren Gold und Lakebase für WERX Analytics mit Omni."></svg>
     <div id="info" aria-live="polite"></div>
   </div>
 </main>
@@ -82,7 +82,7 @@ const LINES=[
   {c:'ot',n:'OT-Linie',d:'SPS → atvise → MQTT-Broker → Crosser'},
   {c:'it',n:'IT-Linie',d:'WMS und CMMS → Crosser, wie bisher'},
   {c:'tr',n:'Transport-Linie',d:'Crosser → EMQX → Crosser Serving (Lakebase) bzw. Crosser Ingest (Zerobus)'},
-  {c:'an',n:'Analytics-Linie',d:'Lakebase → WERX Apps · dbt: Bronze → Silver → Gold · Gold + Lakebase → Live-Views → WERX Analytics'}];
+  {c:'an',n:'Analytics-Linie',d:'Lakebase → WERX Apps · Lakehouse (dbt) + Lakebase → Live-Views → WERX Analytics'}];
 const W={140:200,430:190,680:150,910:150,1130:140,1310:150,1530:150,1717:140},H=46;
 const N=[
   {id:'plc',x:140,y:110,t:'SPS / Steuerungen',s:'S7 · Beckhoff · CODESYS'},
@@ -102,13 +102,11 @@ const N=[
   {id:'crc',x:910,y:540,t:'Crosser Ingest',s:'Zerobus-SDK-Modul'},
   {id:'zb',x:1130,y:540,t:'Zerobus Ingest',s:'Direkt in Delta'},
   {id:'lake',x:1310,y:170,t:'Lakebase',s:'PostgreSQL · Live-Zustand'},
-  {id:'bronze',x:1310,y:300,t:'Bronze',s:'Rohdaten · dbt-Source'},
-  {id:'silver',x:1310,y:420,t:'Silver',s:'inkrementell · Dedupe'},
-  {id:'gold',x:1310,y:540,t:'Gold',s:'KPIs · Metric Views'},
+  {id:'lh',x:1330,y:540,w:160,t:'Lakehouse',s:'dbt projects · SQL Endpoint'},
   {id:'live',x:1530,y:420,t:'Live-Views',s:'Gold + Lakebase'},
   {id:'apps',x:1717,y:170,t:'WERX Apps',s:'Echtzeit-Apps'},
   {id:'wan',x:1717,y:420,t:'WERX Analytics',s:'Dashboards mit Omni'}];
-N.forEach(n=>{n.w=W[n.x];n.h=n.h||H});
+N.forEach(n=>{n.w=n.w||W[n.x];n.h=n.h||H});
 const byId=Object.fromEntries(N.map(n=>[n.id,n]));
 const L=[
   {s:'plc',t:'atv',c:'ot',xm:280,p:'OPC UA / S7-Treiber',d:'Zustände, Zähler, Störungen – einmal pro Steuerung'},
@@ -126,13 +124,11 @@ const L=[
   {s:'emqx',t:'crt',c:'tr',p:'MQTT Shared Subscription',d:'Echtzeit-Topics in Millisekunden bis unter 1 s',lab:'< 1 s',lx:946,ly:264},
   {s:'crt',t:'lake',c:'tr',p:'PostgreSQL (Upsert)',d:'Aktueller Zustand und Fenster-Aggregate je Asset',lab:'PostgreSQL · Upsert'},
   {s:'lake',t:'apps',c:'an',p:'PostgreSQL',d:'WERX Apps lesen den Live-Zustand in Millisekunden',lab:'SQL'},
-  {s:'lake',t:'live',c:'an',sy:12,xm:1432,ty:-12,p:'Lakebase in Unity Catalog',d:'Live-Zustand aus Lakebase, in den Live-Views mit Gold kombiniert'},
+  {s:'lake',t:'live',c:'an',sy:12,xm:1440,ty:-12,p:'Lakebase in Unity Catalog',d:'Live-Zustand aus Lakebase, in den Live-Views mit Gold kombiniert'},
   {s:'emqx',t:'crc',c:'tr',p:'MQTT Shared Subscription',d:'Crosser Ingest konsumiert alle Daten-Topics'},
   {s:'crc',t:'zb',c:'tr',p:'gRPC · Protobuf · 443',d:'Stream mit OAuth M2M (Service Principal)',lab:'Zerobus'},
-  {s:'zb',t:'bronze',c:'tr',xm:1220,p:'Delta-Append',d:'Committed in Delta: P99 < 5 s ab source_ts (gemessen)',dc:'ot-telemetry-bronze',lab:'P99 < 5 s',lx:1214,ly:418,la:'end'},
-  {s:'bronze',t:'silver',c:'an',p:'dbt incremental (merge)',d:'Dedupe per event_id, Asset-Kontext; nach dbt-Zeitplan',dc:'ot-telemetry-silver'},
-  {s:'silver',t:'gold',c:'an',p:'dbt',d:'Gold-Modelle: KPIs, Metric Views und Live-Views (Historie aus Silver plus frischer Rand aus Bronze)'},
-  {s:'gold',t:'live',c:'an',xm:1418,ty:12,p:'dbt-Gold-Modelle',d:'Nur Gold geht nach außen; Bronze und Silver bleiben intern'},
+  {s:'zb',t:'lh',c:'tr',p:'Delta-Append',d:'Committed in Delta: P99 < 5 s ab source_ts (gemessen)',dc:'ot-telemetry-bronze',lab:'P99 < 5 s'},
+  {s:'lh',t:'live',c:'an',xm:1425,ty:12,p:'Gold-Modelle über SQL Endpoint',d:'Intern Bronze → Silver → Gold mit dbt; nach außen geht nur Gold'},
   {s:'live',t:'wan',c:'an',p:'Omni · SQL Warehouse',d:'Einzige Schnittstelle zu WERX Analytics; Aktualität Sekunden',lab:'SQL'}];
 L.forEach((l,i)=>l.i=i);
 
@@ -169,9 +165,6 @@ gz.selectAll('text').data(Z).join('text').attr('class','zt').attr('x',d=>d.x+14)
   gz.append('text').attr('class','bt').attr('x',x).attr('y',652).attr('text-anchor','middle').text(t);
   if(i)gz.append('text').attr('class','bt').attr('x',x).attr('y',668).attr('text-anchor','middle').text('nur raus');
 });
-const gg=gz.append('g').attr('class','grp');
-gg.append('rect').attr('x',1228).attr('y',244).attr('width',164).attr('height',330).attr('rx',8);
-gg.append('text').attr('class','gt').attr('x',1310).attr('y',263).attr('text-anchor','middle').text('dbt-Projekt');
 const uc=gz.append('g').attr('class','uc');
 uc.append('rect').attr('x',1060).attr('y',88).attr('width',545).attr('height',34).attr('rx',6);
 uc.append('text').attr('class','ns').attr('x',1332).attr('y',110).attr('text-anchor','middle').text('Unity Catalog · Rechte · Lineage · Audit für alle Tabellen');
