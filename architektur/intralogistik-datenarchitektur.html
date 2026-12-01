@@ -106,7 +106,7 @@ td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top
   <div><h3>Puffern und Duplikate einplanen</h3><p>Crosser puffert bei Leitungsausfall. MQTT mit QoS 1 und Zerobus liefern mindestens einmal; die event_id aus Crosser macht die Deduplizierung in Silver eindeutig.</p></div>
   <div><h3>Atvise redundant betreiben</h3><p>Atvise ist jetzt Leitstand und Datenquelle zugleich. Redundanz, Lasttest und die Lizenz für zusätzliche Datenpunkte gehören zur Umstellung.</p></div>
 </section>
-<p class="band note" style="padding-top:0">Systemnamen wie S7, Beckhoff oder SAP sind Beispiele und durch eure tatsächlichen Systeme zu ersetzen.</p>
+<p class="band note" style="padding-top:0">Systemnamen wie S7 oder Beckhoff sind Beispiele und durch eure tatsächlichen Systeme zu ersetzen.</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
@@ -126,7 +126,7 @@ const N=[
   {id:'agv',x:140,y:350,t:'AGV/AMR-Flotte',s:'Flottenmanager · VDA 5050'},
   {id:'diag',x:140,y:410,t:'Antriebsdiagnose',s:'hochfrequent · Ausnahme'},
   {id:'wms',x:140,y:525,t:'WMS / MFR',s:'Aufträge · Transporte'},
-  {id:'erp',x:140,y:585,t:'ERP (SAP)',s:'Artikel · Bestellungen'},
+  {id:'erp',x:140,y:585,t:'ERP',s:'Artikel · Bestellungen'},
   {id:'hmi',x:430,y:110,t:'Leitstand',s:'atvise HMI im Browser'},
   {id:'atv',x:430,y:230,t:'atvise SCADA',s:'OPC UA · Alarme · Archiv'},
   {id:'mqtt',x:430,y:350,t:'MQTT Broker · UNS',s:'ISA-95 Topics · TLS'},
