@@ -1,5 +1,5 @@
-// Liest Geometrie, Texte, Bilder und Pfeile aus der gerenderten Tafel aus (pro Zustand)
-// und rastert Icon-Gruppen als PNG. Aufruf: node extract.js <html> <outdir> [d3-pfad]
+// Reads geometry, texts, images and arrows from the rendered poster (per page)
+// and rasterises icon groups as PNG. Usage: node extract.js <pages.json> <outdir> [d3 path]
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 (async()=>{
 const [spec,out,d3p]=process.argv.slice(2);const PAGES=JSON.parse(fs.readFileSync(spec,'utf8'));fs.mkdirSync(path.join(out,'raster'),{recursive:true});
@@ -31,7 +31,7 @@ for(const pg of PAGES){const st=pg.id,html=pg.html,state=pg.state;
     const imgs={};for(const k in IMG_EXPORT)imgs[k]=IMG_EXPORT[k];
     const vb=svg.viewBox.baseVal;return {vb:[vb.x,vb.y,vb.width,vb.height],w:vb.width,h:vb.height,items};
   });
-  // Deckende Ausschnitte aller Bilder und Icons (für Visio, das Transparenz nicht überall gleich darstellt)
+  // Opaque crops of all images and icons (for Visio, which does not render transparency consistently)
   fs.mkdirSync(path.join(out,'opaque'),{recursive:true});
   let oi=0;
   for(const it of model.items.filter(i=>i.t==='image'||i.t==='raster')){
@@ -40,7 +40,7 @@ for(const pg of PAGES){const st=pg.id,html=pg.html,state=pg.state;
     const r=await p.evaluate(b=>{const svg=document.getElementById('v');const m=svg.getScreenCTM();return {x:m.e+b.x*m.a,y:m.f+b.y*m.d,w:b.w*m.a,h:b.h*m.d}},it);
     await p.screenshot({path:f,clip:{x:r.x,y:r.y,width:Math.max(r.w,1),height:Math.max(r.h,1)}});it.opaque=path.relative(out,f);
   }
-  // Raster-Gruppen einzeln mit transparentem Hintergrund
+  // Raster groups one by one with a transparent background
   await p.addStyleTag({content:'body,#stage,.wrap{background:transparent!important} svg *{visibility:hidden} .solo,.solo *{visibility:visible!important}'});
   for(const it of model.items.filter(i=>i.t==='raster')){
     const f=path.join(out,'raster',`${st}-${it.id}.png`);

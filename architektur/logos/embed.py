@@ -1,4 +1,4 @@
-"""Bettet alle PNGs aus logos/ als IMG-Objekt in cloud-data-platform-vision.html ein."""
+"""Embeds all PNGs from logos/ as the IMG object into cloud-data-platform-vision.html."""
 import base64, json, glob, os, re
 from PIL import Image
 p = 'cloud-data-platform-vision.html'; s = open(p).read()
@@ -7,4 +7,4 @@ for f in sorted(glob.glob('logos/*.png')):
     im = Image.open(f)
     img[os.path.splitext(os.path.basename(f))[0]] = {'src': 'data:image/png;base64,' + base64.b64encode(open(f, 'rb').read()).decode(), 'w': im.width, 'h': im.height}
 s = re.sub(r"IMG=\{.*?\};\n", lambda m: 'IMG=' + json.dumps(img) + ';\n', s, count=1, flags=re.S)
-open(p, 'w').write(s); print('eingebettet:', ', '.join(img))
+open(p, 'w').write(s); print('embedded:', ', '.join(img))

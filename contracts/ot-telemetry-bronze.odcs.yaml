@@ -1,21 +1,21 @@
-# Data Contract: Bronze-Tabelle OT-Telemetrie in Databricks
-# Befüllt von Crosser Cloud über Zerobus Ingest (Append, mindestens einmal)
+# Data contract: Bronze table OT telemetry in the Databricks lakehouse
+# Filled by Crosser Ingest via Zerobus (append, at least once); part of the dbt project (dbt source)
 apiVersion: v3.2.0
 kind: DataContract
 id: ot-telemetry-bronze
-name: OT-Telemetrie Bronze
+name: OT telemetry Bronze
 version: 1.0.0
 status: draft
-domain: intralogistik
-tenant: werk1
+domain: intralogistics
+tenant: site1
 tags: [ot, telemetry, bronze, databricks, zerobus]
 
 description:
-  purpose: Unveränderte Ablage aller Telemetrie-Nachrichten aus dem UNS als Grundlage für Silver.
-  usage: Nur für Pipelines und Fehlersuche. Analysen und Omni lesen Silver bzw. Gold.
-  limitations: Enthält Duplikate (Zerobus und MQTT QoS 1 liefern mindestens einmal). Keine Updates, nur Append.
+  purpose: Unchanged store of all curated telemetry messages as the basis for Silver.
+  usage: dbt source only. Consumers (WERX Analytics, WERX Apps) read Gold exclusively.
+  limitations: Contains duplicates (Zerobus and MQTT QoS 1 deliver at least once). No updates, append only.
   authoritativeDefinitions:
-    - {type: implementation, url: "./ot-telemetry-mqtt.odcs.yaml", description: "Contract der Quell-Payload"}
+    - {type: implementation, url: "./ot-telemetry-mqtt.odcs.yaml", description: "Contract of the source payload"}
 
 servers:
   - id: databricks-prod
@@ -23,19 +23,19 @@ servers:
     type: databricks
     environment: prod
     host: dbc-example.cloud.databricks.com
-    catalog: intralogistik
+    catalog: intralogistics
     schema: bronze
 
 schema:
   - id: ot_telemetry_raw
     name: ot_telemetry_raw
-    physicalName: intralogistik.bronze.ot_telemetry_raw
+    physicalName: intralogistics.bronze.ot_telemetry_raw
     physicalType: table
-    description: Eine Zeile pro empfangener Nachricht, Felder 1:1 aus der Payload plus Ingest-Metadaten.
-    dataGranularityDescription: Eine Zeile pro empfangener MQTT-Nachricht (inklusive Duplikaten).
+    description: One row per received message, fields 1:1 from the payload plus ingest metadata.
+    dataGranularityDescription: One row per received MQTT message (including duplicates).
     customProperties:
-      - {property: clusterBy, value: [asset_id, source_ts], description: "Liquid Clustering statt Partitionierung (Empfehlung für Zerobus)."}
-      - {property: ingestion, value: zerobus, description: "Protobuf-Schema wird aus diesem Contract generiert."}
+      - {property: clusterBy, value: [asset_id, source_ts], description: "Liquid clustering instead of partitioning (recommended for Zerobus)."}
+      - {property: ingestion, value: zerobus, description: "The Protobuf schema is generated from this contract."}
     properties:
       - {id: event_id, name: event_id, logicalType: string, physicalType: STRING, required: true}
       - {id: schema_version, name: schema_version, logicalType: string, physicalType: STRING, required: true}
@@ -56,28 +56,28 @@ schema:
       - {id: server_ts, name: server_ts, logicalType: timestamp, physicalType: TIMESTAMP, required: false}
       - {id: gateway_ts, name: gateway_ts, logicalType: timestamp, physicalType: TIMESTAMP, required: true}
       - {id: ingest_ts, name: ingest_ts, logicalType: timestamp, physicalType: TIMESTAMP, required: true,
-         description: "Zeitpunkt, an dem Crosser Cloud den Datensatz an Zerobus übergeben hat (UTC)."}
+         description: "Time Crosser Ingest handed the record to Zerobus (UTC)."}
     quality:
       - {id: rows_arriving, type: sql, dimension: timeliness, severity: error,
-         description: "In den letzten 5 Minuten sind Daten angekommen.",
-         query: "SELECT COUNT(*) FROM intralogistik.bronze.ot_telemetry_raw WHERE ingest_ts > current_timestamp() - INTERVAL 5 MINUTES",
+         description: "Data arrived within the last 5 minutes.",
+         query: "SELECT COUNT(*) FROM intralogistics.bronze.ot_telemetry_raw WHERE ingest_ts > current_timestamp() - INTERVAL 5 MINUTES",
          mustBeGreaterThan: 0}
       - {id: end_to_end_latency, type: sql, dimension: timeliness, severity: warning,
-         description: "P99-Latenz von source_ts bis ingest_ts (Übergabe an Zerobus) der letzten Stunde unter 5 Sekunden.",
-         query: "SELECT percentile(unix_millis(ingest_ts) - unix_millis(source_ts), 0.99) / 1000 FROM intralogistik.bronze.ot_telemetry_raw WHERE ingest_ts > current_timestamp() - INTERVAL 1 HOUR",
+         description: "P99 latency from source_ts to ingest_ts (handover to Zerobus) over the last hour below 5 seconds.",
+         query: "SELECT percentile(unix_millis(ingest_ts) - unix_millis(source_ts), 0.99) / 1000 FROM intralogistics.bronze.ot_telemetry_raw WHERE ingest_ts > current_timestamp() - INTERVAL 1 HOUR",
          mustBeLessThan: 5, unit: seconds}
 
 slaProperties:
-  - {property: latency, value: 5, unit: s, description: "Von source_ts bis in Delta committed, P99 (gemessen)."}
-  - {property: retention, value: 90, unit: d, description: "Bronze wird nach 90 Tagen gelöscht; Silver hält die Historie."}
+  - {property: latency, value: 5, unit: s, description: "From source_ts to committed in Delta, P99 (measured)."}
+  - {property: retention, value: 90, unit: d, description: "Bronze is deleted after 90 days; Silver keeps the history."}
 
 team:
-  name: Datenplattform-Team
+  name: Data platform team
   members:
     - {username: data-platform-owner, role: owner}
 
 roles:
-  - {role: bronze-pipeline, access: write, description: "Service Principal von Crosser Cloud (Zerobus)."}
-  - {role: bronze-read, access: read, description: "Nur Datenplattform-Team und Pipelines."}
+  - {role: bronze-pipeline, access: write, description: "Service principal of Crosser Ingest (Zerobus)."}
+  - {role: bronze-read, access: read, description: "Only the dbt service principal and the data platform team."}
 
 contractCreatedTs: "2026-12-01T00:00:00Z"

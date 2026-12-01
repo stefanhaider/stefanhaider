@@ -1,5 +1,5 @@
-"""Logo-Rohbild freistellen (weiß -> transparent), zuschneiden, als PNG speichern.
-Aufruf: python logos/prep.py <eingabe> <name>"""
+"""Remove the white background of a logo (white -> transparent), trim it and save as PNG.
+Usage: python logos/prep.py <input> <name>"""
 import sys
 from PIL import Image
 src, name = sys.argv[1], sys.argv[2]

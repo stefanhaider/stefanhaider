@@ -1,0 +1,39 @@
+<section class="det">
+  <h2>Data flows</h2>
+  <p class="lead">All flows of the target state with atvise, as in the Visio reference (<code>export/Cloud-Data-Platform-Architecture.vsdx</code>). The current state differs only in the OT network, see below.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>From → To</th><th>Protocol</th><th>Content</th><th>Data contract</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="4">IT network</td></tr>
+      <tr><td>SAV → Edge Gateway IT (EMQX)</td><td>MQTT</td><td>Warehouse automation events, published directly, not via Crosser</td><td></td></tr>
+      <tr><td>MFC · Pick Center · WM → Crosser IT</td><td>AMQP (RabbitMQ)</td><td>Subscribe to queues and exchanges</td><td></td></tr>
+      <tr><td>Oracle DB (CILOG, WM, WS, TS) → Crosser IT</td><td>SQL / OAQ</td><td>Polling or scheduled queries</td><td></td></tr>
+      <tr><td>Crosser IT → Edge Gateway IT</td><td>MQTT</td><td>Normalised topics</td><td></td></tr>
+      <tr class="grp"><td colspan="4">OT network</td></tr>
+      <tr><td>Siemens PLC, Energy Meter, Embedded Controller → atvise SCADA</td><td>OPC UA</td><td>One connection per controller, collected by atvise</td><td></td></tr>
+      <tr><td>atvise connect X → EMQX OT (UNS broker)</td><td>MQTT · UNS</td><td>Raw UNS topics <code>uns/...</code></td><td></td></tr>
+      <tr><td>EMQX OT ⇄ Crosser OT</td><td>MQTT subscribe / publish</td><td>Crosser OT subscribes to <code>uns/...</code>, maps to the contracts, sets <code>event_id</code>, publishes <code>platform/...</code></td><td>ot-telemetry-mqtt, ot-alarm-mqtt</td></tr>
+      <tr class="grp"><td colspan="4">On-premises → cloud (firewall, outbound only)</td></tr>
+      <tr><td>Edge Gateway IT / OT → Cloud Broker (EMQX, Azure VM)</td><td>sMQTT (TLS)</td><td>Bridge of the curated topics, 24 h local buffer</td><td></td></tr>
+      <tr class="grp"><td colspan="4">Cloud</td></tr>
+      <tr><td>Cloud Broker → Crosser Serving → Lakebase</td><td>MQTT, PostgreSQL upsert</td><td>Hot path, &lt; 1 s: live state and window aggregates</td><td></td></tr>
+      <tr><td>Cloud Broker → Crosser Ingest → Zerobus → Lakehouse</td><td>MQTT, gRPC/Protobuf, Delta append</td><td>Cold path, committed in Delta P99 &lt; 5 s (measured)</td><td>ot-telemetry-bronze</td></tr>
+      <tr><td>Bronze → Silver → Gold (Lakehouse)</td><td>dbt</td><td>Dedupe by <code>event_id</code>, asset context, KPIs and metric views</td><td>ot-telemetry-silver</td></tr>
+      <tr><td>Lakehouse → Lakebase</td><td>Synced tables</td><td>Delta to Postgres for serving</td><td></td></tr>
+      <tr><td>Lakebase → Lakehouse</td><td>Lakehouse Sync (CDC)</td><td>Postgres changes into Delta history tables</td><td></td></tr>
+      <tr><td>Lakehouse (Gold) and Lakebase → SQL Warehouse</td><td>SQL, Unity Catalog</td><td>Gold models and the registered Lakebase catalog in one query</td><td></td></tr>
+      <tr><td>Lakebase → WERX Apps</td><td>Postgres</td><td>Live state for real-time apps</td><td></td></tr>
+      <tr><td>SQL Warehouse → Omni Analytics</td><td>SQL</td><td>Dashboards, embedded in WERX</td><td></td></tr>
+      <tr><td>WERX Apps, Omni Analytics ⇄ External Users, Internal User Groups</td><td>Browser</td><td>Apps and analytics</td><td></td></tr>
+    </tbody></table></div>
+  <p class="note2"><b>Current state (without atvise):</b> Siemens PLC (S7), Energy Meter (Modbus) and Embedded Controller (UDP/TCP) go directly to Crosser OT (data collector), which publishes to the OT edge gateway. Everything else is the same.</p>
+  <h2>Principles</h2>
+  <div class="pr">
+    <div><h3>Connect OT and IT separately</h3><p>Each network has its own data collector (Crosser) and edge gateway (EMQX). Faults, load, updates and security zones stay separate.</p></div>
+    <div><h3>One connection per controller</h3><p>In the target state only atvise talks to the controllers, via OPC UA. Control room and cloud see the same value from the same asset model.</p></div>
+    <div><h3>EMQX as UNS broker</h3><p>atvise publishes via connect X into the UNS on the OT edge gateway; Crosser OT subscribes, maps and publishes curated topics. Only curated topics are bridged to the cloud.</p></div>
+    <div><h3>Hot path and cold path</h3><p>Crosser Serving keeps the live state in Lakebase (&lt; 1 s). Crosser Ingest writes via Zerobus into the lakehouse (P99 &lt; 5 s).</p></div>
+    <div><h3>Only Gold is exposed</h3><p>Bronze, Silver and Gold are one dbt project. Consumers read Gold and Lakebase through the SQL warehouse; Lakebase and lakehouse sync in both directions.</p></div>
+    <div><h3>Contracts and versions</h3><p>The TGW Data Manager manages data contracts (ODCS 3.2.0) and data products (ODPS 1.1.0), versioned with SemVer 2.0.0. Contracts live in <code>contracts/</code>.</p></div>
+  </div>
+</section>

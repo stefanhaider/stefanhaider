@@ -1,8 +1,8 @@
-"""Validiert alle *.odcs.yaml in diesem Ordner gegen das ODCS-JSON-Schema v3.2.0.
+"""Validates all *.odcs.yaml files in this folder against the ODCS JSON schema v3.2.0.
 
-Aufruf:  python validate.py [--schema pfad/zum/odcs-json-schema-v3.2.0.json]
-Ohne --schema wird das Schema aus dem offiziellen Bitol-Repository geladen.
-Benötigt: pip install pyyaml jsonschema
+Usage:  python validate.py [--schema path/to/odcs-json-schema-v3.2.0.json]
+Without --schema, the schema is downloaded from the official Bitol repository.
+Requires: pip install pyyaml jsonschema
 """
 import argparse, json, pathlib, sys, urllib.request
 
@@ -32,7 +32,7 @@ def main():
         errors = sorted(validator.iter_errors(doc), key=lambda e: list(e.absolute_path))
         if errors:
             failed += 1
-            print(f"FEHLER  {f.name}")
+            print(f"ERROR   {f.name}")
             for e in errors:
                 print("   ", "/".join(map(str, e.absolute_path)) or "<root>", "-", e.message[:200])
         else:

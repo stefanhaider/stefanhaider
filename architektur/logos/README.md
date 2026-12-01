@@ -1,21 +1,10 @@
-# Logos für die Visio-Architektur
+# Logos
 
-Bitte die Logos hier ablegen, mit genau diesen Dateinamen.
-Format: SVG bevorzugt, sonst PNG mit transparentem Hintergrund, mindestens 512 px breit.
+Original logo files used by the architecture poster and the Visio/draw.io exports.
 
-| Datei | Logo |
-|---|---|
-| tgw.svg | TGW Logistics (Kopfzeile) |
-| tgw-data-manager.svg | TGW Data Manager |
-| werx.svg | WERX |
-| omni.svg | Omni Analytics |
-| crosser.svg | Crosser |
-| emqx.svg | EMQX |
-| oracle.svg | Oracle |
-| sav.svg | SAV (falls es ein eigenes Logo gibt) |
-| dbt.svg | dbt |
-| databricks.svg | Databricks (optional, sonst Simple Icons) |
-| lakebase.svg | Databricks Lakebase (optional, sonst PostgreSQL) |
-| delta-lake.svg | Delta Lake (optional) |
-| unity-catalog.svg | Unity Catalog (optional) |
-| azure-icons/ | Ordner mit den offiziellen Azure Architecture Icons (ZIP von Microsoft entpackt) |
+- `prep.py <input> <name>`: removes the white background, trims and saves `logos/<name>.png`
+- `embed.py`: embeds all PNGs from this folder into `cloud-data-platform-vision.html`
+
+Delivered originals: TGW, WERX, Omni, Crosser, EMQX, dbt, Oracle, atvise, OPC UA, MQTT, Databricks Lakebase,
+Delta Lake, Zerobus, Microsoft Azure, Microsoft Entra ID, Azure Cost Management, Azure Key Vault, Azure Monitor, Azure DevOps.
+Databricks, RabbitMQ and Siemens come from Simple Icons (CC0). The TGW Data Manager logo is redrawn.

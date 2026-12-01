@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: Architektur-Tafel im TGW-Stil, ruhig und präsentationsreif
-   IDEA: die bekannte "Cloud Data Platform Architecture"-Tafel, neu bestückt; jede Box ein Logo und eine Rolle
-   PICTURE: Spalten Sources → Collect → Ingest → Databricks → Apps & Analysis → Users, Bänder für Governance und Plattform
-   COLOUR and TYPE: helle Tafel, blaue Spaltentitel wie das Original, Rot für Hot Path, Blau für Cold Path; Figtree
-   LAYOUT: schmale Kopfleiste mit Vollbild-Knopf, die Tafel füllt den Rest; die Tafel bleibt in beiden Themes hell wie ein Ausdruck */
+/* VOICE: architecture poster in TGW style, calm and ready to present
+   IDEA: the familiar 'Cloud Data Platform Architecture' board, refilled; one logo and one role per box
+   PICTURE: columns Sources → Collect → Ingest → Databricks → Apps & Analysis → Users, bands for governance and platform
+   COLOUR and TYPE: light board, blue column titles as in the original, red for the hot path, blue for the cold path; Figtree
+   LAYOUT: slim header bar with full-screen button, the board fills the rest and stays light in both themes like a print */
 :root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0e1116);--ink:light-dark(#1b1e23,#eef1f5);--mute:light-dark(#5b626d,#9aa3af)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -68,7 +68,7 @@ sh.append('feDropShadow').attr('dx',0).attr('dy',1).attr('stdDeviation',1.2).att
 const gB=svg.append('g'),gA=svg.append('g'),gC=svg.append('g'),gL=svg.append('g');
 const txt=(g,x,y,s,o={})=>g.append('text').attr('x',x).attr('y',y).attr('fill',o.c||C.ink).attr('font-size',o.fs||12).attr('font-weight',o.fw||400).attr('text-anchor',o.a||'start').text(s);
 
-// Tafel
+// Board
 gB.append('rect').attr('x',X0+10).attr('y',10).attr('width',X1-X0-20).attr('height',HH-20).attr('rx',26).attr('fill',C.frame).attr('stroke',C.colb).attr('stroke-width',1.5);
 {const im=IMG.tgw,hh=44,ww=hh*im.w/im.h;gB.append('image').attr('data-k','tgw').attr('href',im.src).attr('x',X0+36).attr('y',24).attr('width',ww).attr('height',hh);
  txt(gB,X0+ww+60,58,{full:'Cloud Data Platform Architecture',onprem:'On-Premises Data Architecture',cloud:'Cloud Architecture'}[SCOPE],{fs:30,fw:800});txt(gB,X0+ww+62,80,SCOPE==='cloud'?'Vision · with interfaces to on-premises':(st==='ist'?'Vision · Current state':'Vision · Target with atvise')+(SCOPE==='onprem'?' · with interface to the cloud':''),{fs:14,c:C.mute,fw:600})}
@@ -96,7 +96,7 @@ function logo(g,k,cx,cy,h,maxw){
   if(k==='user'){t.append('circle').attr('cx',12).attr('cy',7).attr('r',5);t.append('path').attr('d','M2 23c1-6 5-9 10-9s9 3 10 9')}
   if(k==='users'){t.append('circle').attr('cx',9).attr('cy',7).attr('r',4.5);t.append('circle').attr('cx',18).attr('cy',9).attr('r',3.5);t.append('path').attr('d','M1 23c1-5 4-8 8-8s7 3 8 8M16 15c4 0 6 2 7 6')}
 }
-// Karten: id, cx, cy, w, h, logo, Logohöhe, Rolle, Hinweis
+// Cards: id, cx, cy, w, h, logo, logo height, role, hint
 const K={};
 function card(id,cx,cy,w,h,lg,lh,role,hint,o={}){
   K[id]={cx,cy,w,h};
@@ -145,7 +145,7 @@ card('omni',1326,418,140,62,'omni',24,'Analytics','Omni dashboards embedded in W
 if(CLOUD){const g=gC.append('g').attr('transform','translate(775,156)');g.append('rect').attr('width',430).attr('height',26).attr('rx',13).attr('fill',C.card).attr('stroke',C.cardb);
  txt(g,215,17,'Unity Catalog · permissions · lineage · audit',{fs:11,c:C.mute,fw:600,a:'middle'})}
 
-// Pfeile
+// Arrows
 const R=pts=>{let d='M'+pts[0].join(',');for(let i=1;i<pts.length-1;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],[x2,y2]=pts[i+1];const r=8,
   ux=Math.sign(x1-x0),uy=Math.sign(y1-y0),vx=Math.sign(x2-x1),vy=Math.sign(y2-y1);d+=`L${x1-ux*r},${y1-uy*r}Q${x1},${y1} ${x1+vx*r},${y1+vy*r}`}return d+'L'+pts[pts.length-1].join(',')};
 function A(pts,o={}){const col=o.hot?C.hot:o.cold?C.cold:C.line,m=o.hot?'h':o.cold?'c':'a';
@@ -214,7 +214,7 @@ A([[Rr('werx'),264],[1430,264],[1430,404],[1470,404]],{dash:1,both:1});
  if(SCOPE!=='onprem'){txt(g,X0+240,792,'TGW Data Manager',{fs:15,fw:800});txt(g,X0+240,812,'Data contracts and data products: managed, versioned and enforced through Unity Catalog',{fs:12,c:C.mute});}
  const PW=SCOPE==='full'?140:130;[['Data Contracts','ODCS 3.2.0'],['Data Products','ODPS 1.1.0'],['Versioning','SemVer 2.0.0']].forEach(([n,v],i)=>{const x=X1-46-3*PW-16+i*(PW+8);const p=g.append('g').attr('transform',`translate(${x},773)`);
    p.append('rect').attr('width',PW).attr('height',44).attr('rx',12).attr('fill',C.card).attr('stroke',C.cardb);txt(p,PW/2,19,n,{fs:12,fw:800,a:'middle'});txt(p,PW/2,35,v,{fs:11,fw:600,c:C.blue,a:'middle'})})}
-// Band: Plattform
+// Band: platform
 if(CLOUD){const g=gB.append('g');g.append('rect').attr('x',X0+28).attr('y',840).attr('width',X1-X0-56).attr('height',62).attr('rx',14).attr('fill',C.col);
  logo(g,'azure',X0+86,871,30,86);const PPW=(X1-X0-56-130-4*16)/5;
  [['Microsoft Entra ID','entra'],['Cost Management','costmgmt'],['Azure Key Vault','keyvault'],['Azure Monitor','monitor'],['Azure DevOps','devops']].forEach(([n,k],i)=>{const p=g.append('g').attr('transform',`translate(${X0+146+i*(PPW+16)},853)`);

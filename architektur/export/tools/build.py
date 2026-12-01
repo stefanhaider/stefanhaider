@@ -1,5 +1,5 @@
-"""Erzeugt .drawio und .vsdx aus den Modellen in export/build (siehe extract.js).
-Aufruf (im Ordner architektur/): python export/tools/build.py <vsdx-vorlage-ordner>"""
+"""Builds .drawio and .vsdx from the models in export/build (see extract.js).
+Usage (in architektur/): python export/tools/build.py <unpacked vsdx template folder>"""
 import json, base64, os, sys, shutil, zipfile, uuid, html
 from xml.sax.saxutils import escape, quoteattr
 
@@ -68,7 +68,7 @@ def drawio():
     open(f'{OUT}/{NAME}.drawio', 'w', encoding='utf-8').write(xml)
 
 # ---------------- Visio ----------------
-K = 0.01  # Zoll pro Pixel (1600 px -> 16 in)
+K = 0.01  # inches per pixel (1600 px -> 16 in)
 
 def vcell(n, v, f=None, u=None):
     return f"<Cell N='{n}' V='{v}'" + (f" F='{f}'" if f else '') + (f" U='{u}'" if u else '') + '/>'
