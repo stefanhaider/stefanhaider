@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Intralogistik Datenarchitektur</title>
+<title>Intralogistics Data Architecture</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: technisch, ruhig, wie ein Netzplan im Leitstand
-   IDEA: Metro-Netzplan – Datenflüsse sind Linien, Systeme sind Stationen
+   IDEA: Metro-Netzplan – Datenflüsse sind Lines, Systeme sind Stationen
    PICTURE: D3-Netzplan von der SPS bis zur WERX Platform, Zonen als Felder, Firewalls als Grenzen
-   COLOUR and TYPE: Weiß/Nacht #0e1116, Linienfarben Rot/Blau/Amber/Grün; Figtree 800 + 400
-   LAYOUT: Titel, großer Plan über volle Breite, darunter Linien + Details, Flusstabelle */
+   COLOUR and TYPE: Weiß/Nacht #0e1116, Linesfarben Rot/Blau/Amber/Grün; Figtree 800 + 400
+   LAYOUT: Titel, großer Plan über volle Breite, darunter Lines + Details, Flusstabelle */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b626d,#9aa3af);
   --zone:light-dark(#f4f5f7,#151a21);--zoneb:light-dark(#d4d8de,#2c333d);--rule:light-dark(#e3e6ea,#232a33);
   --ot:#e6261f;--it:#0a5cff;--tr:#ffb400;--an:#00a05a}
@@ -76,101 +76,101 @@ td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top
 <div class="stripe" aria-hidden="true"><i style="background:var(--ot)"></i><i style="background:var(--it)"></i><i style="background:var(--tr)"></i><i style="background:var(--an)"></i></div>
 
 <header class="band">
-  <h1>Einmal in atvise sammeln, zweimal nutzen</h1>
-  <p class="lead">OT und IT haben je einen eigenen Data Collector (Crosser) und ein eigenes Edge Gateway (EMQX), die getrennt per sMQTT an den Cloud-Broker (EMQX auf Azure) senden. Atvise kommt im OT Network dazu; offen ist, ob Crosser OT es per OPC UA abfragt oder atvise per MQTT publiziert. Crosser Serving schreibt den Live-Zustand in unter einer Sekunde nach Lakebase für die WERX Apps; Crosser Ingest schreibt per Zerobus in unter fünf Sekunden (P99, gemessen) nach Databricks, wo dbt die Modelle für WERX Analytics baut.</p>
+  <h1>Collect once in atvise, use it twice</h1>
+  <p class="lead">OT and IT each have their own data collector (Crosser) and edge gateway (EMQX), which send separately via sMQTT to the cloud broker (EMQX on Azure). atvise joins in the OT network; it is open whether Crosser OT reads it via OPC UA or atvise publishes via MQTT. Crosser Serving writes the live state into Lakebase in under a second for WERX Apps; Crosser Ingest writes via Zerobus into Databricks in under five seconds (P99, measured), where dbt builds the models for WERX Analytics.</p>
 </header>
 
 <section class="band" style="padding-top:0">
   <figure class="fig" id="fig">
-    <svg id="plan" viewBox="0 0 1800 700" role="img" aria-label="Netzplan: Im IT Network sammelt Crosser IT Daten aus MFC/Pick Center/WM (AMQP) und Oracle (SQL) für das Edge Gateway IT (EMQX); SAV publiziert direkt per MQTT an dieses Gateway. Im OT Network sammelt atvise alle Daten von Siemens PLC, Energy Meter und Embedded Controller; Crosser OT holt sie von atvise (OPC UA oder MQTT offen) und gibt sie an das Edge Gateway OT. Beide Gateways senden per sMQTT an den Cloud MQTT Broker (EMQX auf Azure). Crosser Serving schreibt den Live-Zustand per PostgreSQL nach Lakebase, den die WERX Apps lesen. Crosser Ingest schreibt per Zerobus nach Databricks Bronze; dbt baut Silver, Gold und Live-Views, die WERX Analytics mit Omni nutzt."></svg>
+    <svg id="plan" viewBox="0 0 1800 700" role="img" aria-label="Network map: in the IT network, Crosser IT collects data from MFC/Pick Center/WM (AMQP) and Oracle (SQL) for the IT edge gateway (EMQX); SAV publishes directly to that gateway via MQTT. In the OT network, atvise collects all data from the Siemens PLC, energy meter and embedded controller; Crosser OT takes it from atvise (OPC UA or MQTT, open) and passes it to the OT edge gateway. Both gateways send via sMQTT to the cloud MQTT broker (EMQX on Azure). Crosser Serving writes the live state via PostgreSQL into Lakebase, which WERX Apps read. Crosser Ingest writes via Zerobus into Databricks Bronze; dbt builds Silver, Gold and the live views that WERX Analytics uses with Omni."></svg>
   </figure>
-  <p class="hint">Plan seitlich verschieben, um alle Zonen zu sehen.</p>
-  <figcaption>Jede Farbe ist eine Linie, jede Box eine Station. Aus Bronze und Silver geht nichts nach außen; WERX Analytics liest nur über die Live-Views, die Gold und Lakebase kombinieren. IT Network und OT Network haben je einen Crosser Data Collector und ein EMQX Edge Gateway mit 24 h Puffer; beide senden nur ausgehend per sMQTT an den Cloud-Broker. Offen: Crosser OT holt die Daten von atvise per OPC UA oder atvise publiziert per MQTT. Latenzen laut Databricks-Doku bzw. typisch für MQTT.</figcaption>
+  <p class="hint">Scroll sideways to see all zones.</p>
+  <figcaption>Each colour is a line, each box a station. Nothing leaves Bronze or Silver; WERX Analytics reads only through the live views that combine Gold and Lakebase. The IT and OT networks each have a Crosser data collector and an EMQX edge gateway with a 24 h buffer; both send outbound only via sMQTT to the cloud broker. Open: Crosser OT reads from atvise via OPC UA, or atvise publishes via MQTT. Latencies per Databricks documentation or typical for MQTT.</figcaption>
 </section>
 
 <section class="band grid" style="padding-top:0">
   <div>
-    <h2>Linien</h2>
+    <h2>Lines</h2>
     <div class="lines" id="lines"></div>
   </div>
   <div id="info" aria-live="polite"></div>
 </section>
 
 <section class="band" style="padding-top:0">
-  <h2>Alle Datenflüsse</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>Von → Nach</th><th>Protokoll</th><th>Inhalt</th><th>Data Contract</th><th>Linie</th></tr></thead><tbody id="flows"></tbody></table></div>
+  <h2>All data flows</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>From → To</th><th>Protocol</th><th>Content</th><th>Data Contract</th><th>Line</th></tr></thead><tbody id="flows"></tbody></table></div>
 </section>
 
 <section class="band pr" style="padding-top:0">
-  <div><h3>OT und IT getrennt anbinden</h3><p>Eigener Data Collector und eigenes Edge Gateway je Netz: Störungen, Last, Updates und Sicherheitszonen bleiben getrennt, und die IT braucht keinen Weg durch die OT-DMZ.</p></div>
-  <div><h3>Eine Erfassung pro Steuerung</h3><p>Nur atvise spricht mit den SPSen. Leitstand und Cloud sehen denselben Wert mit demselben Zeitstempel aus demselben Asset-Modell.</p></div>
-  <div><h3>Echtzeit über Lakebase, Analyse über Zerobus</h3><p>Crosser Serving hält den Live-Zustand in Lakebase aktuell, die WERX Apps lesen ihn per PostgreSQL. Crosser Ingest bringt dieselben Daten per Zerobus nach Databricks für Historie, KPIs, ML und WERX Analytics.</p></div>
-  <div><h3>Puffern und Duplikate einplanen</h3><p>Crosser puffert bei Leitungsausfall. MQTT mit QoS 1 und Zerobus liefern mindestens einmal; die event_id aus Crosser macht die Deduplizierung in Silver eindeutig.</p></div>
-  <div><h3>Atvise redundant betreiben</h3><p>Atvise ist jetzt Leitstand und Datenquelle zugleich. Redundanz, Lasttest und die Lizenzen für zusätzliche Datenpunkte und atvise connect X (MQTT) gehören zur Umstellung.</p></div>
-  <div><h3>Payloads als Data Contracts</h3><p>Jede MQTT-Payload und jede Tabelle ist nach ODCS 3.2.0 beschrieben: Felder, Typen, Qualitätsregeln, SLAs und Verantwortliche. Die Contracts liegen im Repo unter contracts/.</p></div>
+  <div><h3>Connect OT and IT separately</h3><p>Each network has its own data collector and edge gateway: faults, load, updates and security zones stay separate, and IT needs no path through the OT DMZ.</p></div>
+  <div><h3>One connection per controller</h3><p>Only atvise talks to the PLCs. Control room and cloud see the same value with the same timestamp from the same asset model.</p></div>
+  <div><h3>Real time via Lakebase, analytics via Zerobus</h3><p>Crosser Serving keeps the live state in Lakebase up to date and WERX Apps read it via PostgreSQL. Crosser Ingest brings the same data via Zerobus into Databricks for history, KPIs, ML and WERX Analytics.</p></div>
+  <div><h3>Plan for buffering and duplicates</h3><p>Crosser buffers during network outages. MQTT with QoS 1 and Zerobus deliver at least once; the event_id set by Crosser makes deduplication in Silver unambiguous.</p></div>
+  <div><h3>Run atvise redundantly</h3><p>atvise is now both control room and data source. Redundancy, a load test and licences for additional data points and atvise connect X (MQTT) are part of the change.</p></div>
+  <div><h3>Payloads as data contracts</h3><p>Every MQTT payload and every table is described per ODCS 3.2.0: fields, types, quality rules, SLAs and owners. The contracts live in the repo under contracts/.</p></div>
 </section>
-<p class="band note" style="padding-top:0">Systemnamen wie S7 oder Beckhoff sind Beispiele und durch eure tatsächlichen Systeme zu ersetzen.</p>
+<p class="band note" style="padding-top:0">System names such as S7 or Beckhoff are examples; replace them with your actual systems.</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LINES=[
-  {c:'ot',n:'OT-Linie',d:'PLC, Energy Meter, Embedded Controller → atvise → Crosser OT → Edge Gateway OT'},
-  {c:'it',n:'IT-Linie',d:'MFC/WM, Oracle → Crosser IT → Edge Gateway IT; SAV direkt an Edge Gateway IT'},
-  {c:'tr',n:'Transport-Linie',d:'Edge Gateways → sMQTT → Cloud MQTT Broker → Crosser Serving bzw. Crosser Ingest'},
-  {c:'an',n:'Analytics-Linie',d:'Lakebase → WERX Apps · dbt: Bronze → Silver → Gold · Gold + Lakebase → Live-Views → WERX Analytics'}];
+  {c:'ot',n:'OT line',d:'PLC, Energy Meter, Embedded Controller → atvise → Crosser OT → Edge Gateway OT'},
+  {c:'it',n:'IT line',d:'MFC/WM, Oracle → Crosser IT → IT edge gateway; SAV directly to the IT edge gateway'},
+  {c:'tr',n:'Transport line',d:'Edge gateways → sMQTT → cloud MQTT broker → Crosser Serving or Crosser Ingest'},
+  {c:'an',n:'Analytics line',d:'Lakebase → WERX Apps · dbt: Bronze → Silver → Gold · Gold + Lakebase → live views → WERX Analytics'}];
 const W={140:200,420:170,650:170,910:150,1130:140,1310:150,1530:150,1717:140},H=46;
 const N=[
-  {id:'sav',x:140,y:110,t:'SAV',s:'Lagerautomation · MQTT'},
+  {id:'sav',x:140,y:110,t:'SAV',s:'Warehouse automation · MQTT'},
   {id:'mfc',x:140,y:170,t:'MFC / Pick Center / WM',s:'AMQP · RabbitMQ'},
   {id:'ora',x:140,y:230,t:'Oracle DB',s:'CILOG, WM, WS, TS · SQL/OAQ'},
   {id:'crit',x:420,y:170,t:'Crosser IT',s:'Data Collector'},
-  {id:'emqxit',x:650,y:170,t:'Edge Gateway IT',s:'EMQX · 24 h Puffer'},
-  {id:'plc',x:140,y:370,t:'Siemens PLC',s:'S7 · OPC UA geplant'},
+  {id:'emqxit',x:650,y:170,t:'Edge Gateway IT',s:'EMQX · 24 h buffer'},
+  {id:'plc',x:140,y:370,t:'Siemens PLC',s:'S7 · OPC UA planned'},
   {id:'energy',x:140,y:440,t:'Energy Meter',s:'Modbus'},
   {id:'emb',x:140,y:510,t:'Embedded Controller',s:'UDP / TCP'},
-  {id:'atv',x:420,y:440,t:'atvise SCADA',s:'Collector für alle OT-Daten'},
-  {id:'hmi',x:650,y:440,t:'Leitstand',s:'atvise HMI im Browser'},
+  {id:'atv',x:420,y:440,t:'atvise SCADA',s:'Collector for all OT data'},
+  {id:'hmi',x:650,y:440,t:'Control room',s:'atvise HMI in the browser'},
   {id:'crot',x:420,y:570,t:'Crosser OT',s:'Mapping · event_id'},
-  {id:'emqxot',x:650,y:570,t:'Edge Gateway OT',s:'EMQX · 24 h Puffer'},
+  {id:'emqxot',x:650,y:570,t:'Edge Gateway OT',s:'EMQX · 24 h buffer'},
   {id:'crt',x:910,y:170,t:'Crosser Serving',s:'Aggregation · Upsert'},
   {id:'emqx',x:910,y:350,t:'Cloud MQTT Broker',s:'EMQX · Azure VM'},
   {id:'crc',x:910,y:540,t:'Crosser Ingest',s:'Zerobus-SDK-Modul'},
-  {id:'zb',x:1130,y:540,t:'Zerobus Ingest',s:'Direkt in Delta'},
-  {id:'lake',x:1310,y:170,t:'Lakebase',s:'PostgreSQL · Live-Zustand'},
-  {id:'bronze',x:1310,y:300,t:'Bronze',s:'Rohdaten · dbt-Source'},
-  {id:'silver',x:1310,y:420,t:'Silver',s:'inkrementell · Dedupe'},
+  {id:'zb',x:1130,y:540,t:'Zerobus Ingest',s:'Straight into Delta'},
+  {id:'lake',x:1310,y:170,t:'Lakebase',s:'PostgreSQL · live state'},
+  {id:'bronze',x:1310,y:300,t:'Bronze',s:'Raw data · dbt source'},
+  {id:'silver',x:1310,y:420,t:'Silver',s:'incremental · dedupe'},
   {id:'gold',x:1310,y:540,t:'Gold',s:'KPIs · Metric Views'},
   {id:'live',x:1530,y:420,t:'Live-Views',s:'Gold + Lakebase'},
   {id:'apps',x:1717,y:170,t:'WERX Apps',s:'Echtzeit-Apps'},
-  {id:'wan',x:1717,y:420,t:'WERX Analytics',s:'Dashboards mit Omni'}];
+  {id:'wan',x:1717,y:420,t:'WERX Analytics',s:'Dashboards with Omni'}];
 N.forEach(n=>{n.w=W[n.x];n.h=n.h||H});
 const byId=Object.fromEntries(N.map(n=>[n.id,n]));
 const L=[
-  {s:'sav',t:'emqxit',c:'it',xm:540,ty:-12,p:'MQTT',d:'SAV publiziert direkt an den lokalen EMQX (Edge Gateway IT), nicht über Crosser',lab:'MQTT',lx:400,ly:99},
-  {s:'mfc',t:'crit',c:'it',p:'AMQP (RabbitMQ)',d:'Subscribe auf Queues/Exchanges, auch WM-MFC-Nachrichten',lab:'AMQP'},
-  {s:'ora',t:'crit',c:'it',xm:290,ty:12,p:'SQL / OAQ',d:'Polling bzw. geplante Abfragen (CILOG, WM, WS, TS)'},
-  {s:'crit',t:'emqxit',c:'it',p:'MQTT',d:'Crosser IT publiziert an das IT-Gateway',lab:'MQTT'},
-  {s:'plc',t:'atv',c:'ot',xm:290,ty:-12,p:'S7 (OPC UA geplant)',d:'Polling bzw. Tag-Subscription durch atvise'},
-  {s:'atv',t:'hmi',c:'ot',p:'intern',d:'Live-Werte, Bedienung, Alarme'},
-  {s:'atv',t:'crot',c:'ot',p:'OPC UA oder MQTT (offen)',d:'Variante A: Crosser OT abonniert atvise per OPC UA. Variante B: atvise publiziert per MQTT (connect X).',dc:'ot-telemetry-mqtt, ot-alarm-mqtt',lab:'OPC UA oder MQTT?',lx:430,ly:510},
-  {s:'energy',t:'atv',c:'ot',p:'Modbus',d:'Polling durch atvise (Modbus-Treiber, z. B. connect X)'},
-  {s:'emb',t:'atv',c:'ot',xm:290,ty:12,p:'UDP / TCP',d:'Empfang in atvise; Treiber bzw. Skript für das Protokoll prüfen'},
-  {s:'crot',t:'emqxot',c:'ot',p:'MQTT',d:'Crosser OT publiziert an das OT-Gateway',lab:'MQTT'},
-  {s:'emqxit',t:'emqx',c:'tr',xm:812,ty:-12,p:'sMQTT (TLS)',d:'Bridge zum Cloud-Broker; 24 h Puffer bei Leitungsausfall'},
-  {s:'emqxot',t:'emqx',c:'tr',xm:800,ty:12,p:'sMQTT (TLS)',d:'Bridge zum Cloud-Broker, getrennt vom IT-Pfad; 24 h Puffer'},
-  {s:'emqx',t:'crt',c:'tr',p:'MQTT Shared Subscription',d:'Echtzeit-Topics in Millisekunden bis unter 1 s',lab:'< 1 s',lx:946,ly:264},
-  {s:'crt',t:'lake',c:'tr',p:'PostgreSQL (Upsert)',d:'Aktueller Zustand und Fenster-Aggregate je Asset',lab:'PostgreSQL · Upsert'},
-  {s:'lake',t:'apps',c:'an',p:'PostgreSQL',d:'WERX Apps lesen den Live-Zustand in Millisekunden',lab:'SQL'},
-  {s:'lake',t:'live',c:'an',sy:12,xm:1432,ty:-12,p:'Lakebase in Unity Catalog',d:'Live-Zustand aus Lakebase, in den Live-Views mit Gold kombiniert'},
-  {s:'emqx',t:'crc',c:'tr',p:'MQTT Shared Subscription',d:'Crosser Ingest konsumiert alle Daten-Topics'},
-  {s:'crc',t:'zb',c:'tr',p:'gRPC · Protobuf · 443',d:'Stream mit OAuth M2M (Service Principal)',lab:'Zerobus'},
-  {s:'zb',t:'bronze',c:'tr',xm:1220,p:'Delta-Append',d:'Committed in Delta: P99 < 5 s ab source_ts (gemessen)',dc:'ot-telemetry-bronze',lab:'P99 < 5 s',lx:1214,ly:418,la:'end'},
-  {s:'bronze',t:'silver',c:'an',p:'dbt incremental (merge)',d:'Dedupe per event_id, Asset-Kontext; nach dbt-Zeitplan',dc:'ot-telemetry-silver'},
-  {s:'silver',t:'gold',c:'an',p:'dbt',d:'Gold-Modelle: KPIs, Metric Views und Live-Views (Historie aus Silver plus frischer Rand aus Bronze)'},
-  {s:'gold',t:'live',c:'an',xm:1418,ty:12,p:'dbt-Gold-Modelle',d:'Nur Gold geht nach außen; Bronze und Silver bleiben intern'},
-  {s:'live',t:'wan',c:'an',p:'Omni · SQL Warehouse',d:'Einzige Schnittstelle zu WERX Analytics; Aktualität Sekunden',lab:'SQL'}];
+  {s:'sav',t:'emqxit',c:'it',xm:540,ty:-12,p:'MQTT',d:'SAV publishes directly to the local EMQX (IT edge gateway), not via Crosser',lab:'MQTT',lx:400,ly:99},
+  {s:'mfc',t:'crit',c:'it',p:'AMQP (RabbitMQ)',d:'Subscribe to queues/exchanges, including WM-MFC messages',lab:'AMQP'},
+  {s:'ora',t:'crit',c:'it',xm:290,ty:12,p:'SQL / OAQ',d:'Polling or scheduled queries (CILOG, WM, WS, TS)'},
+  {s:'crit',t:'emqxit',c:'it',p:'MQTT',d:'Crosser IT publishes to the IT gateway',lab:'MQTT'},
+  {s:'plc',t:'atv',c:'ot',xm:290,ty:-12,p:'S7 (OPC UA planned)',d:'Polling or tag subscription by atvise'},
+  {s:'atv',t:'hmi',c:'ot',p:'intern',d:'Live values, operation, alarms'},
+  {s:'atv',t:'crot',c:'ot',p:'OPC UA or MQTT (open)',d:'Option A: Crosser OT subscribes to atvise via OPC UA. Option B: atvise publishes via MQTT (connect X).',dc:'ot-telemetry-mqtt, ot-alarm-mqtt',lab:'OPC UA or MQTT?',lx:430,ly:510},
+  {s:'energy',t:'atv',c:'ot',p:'Modbus',d:'Polling by atvise (Modbus driver, e.g. connect X)'},
+  {s:'emb',t:'atv',c:'ot',xm:290,ty:12,p:'UDP / TCP',d:'Received in atvise; check driver or script for the protocol'},
+  {s:'crot',t:'emqxot',c:'ot',p:'MQTT',d:'Crosser OT publishes to the OT gateway',lab:'MQTT'},
+  {s:'emqxit',t:'emqx',c:'tr',xm:812,ty:-12,p:'sMQTT (TLS)',d:'Bridge to the cloud broker; 24 h buffer during outages'},
+  {s:'emqxot',t:'emqx',c:'tr',xm:800,ty:12,p:'sMQTT (TLS)',d:'Bridge to the cloud broker, separate from the IT path; 24 h buffer'},
+  {s:'emqx',t:'crt',c:'tr',p:'MQTT Shared Subscription',d:'Real-time topics in milliseconds to under 1 s',lab:'< 1 s',lx:946,ly:264},
+  {s:'crt',t:'lake',c:'tr',p:'PostgreSQL (Upsert)',d:'Current state and window aggregates per asset',lab:'PostgreSQL · upsert'},
+  {s:'lake',t:'apps',c:'an',p:'PostgreSQL',d:'WERX Apps read the live state in milliseconds',lab:'SQL'},
+  {s:'lake',t:'live',c:'an',sy:12,xm:1432,ty:-12,p:'Lakebase in Unity Catalog',d:'Live state from Lakebase, combined with Gold in the live views'},
+  {s:'emqx',t:'crc',c:'tr',p:'MQTT Shared Subscription',d:'Crosser Ingest consumes all data topics'},
+  {s:'crc',t:'zb',c:'tr',p:'gRPC · Protobuf · 443',d:'Stream with OAuth M2M (service principal)',lab:'Zerobus'},
+  {s:'zb',t:'bronze',c:'tr',xm:1220,p:'Delta append',d:'Committed in Delta: P99 < 5 s from source_ts (measured)',dc:'ot-telemetry-bronze',lab:'P99 < 5 s',lx:1214,ly:418,la:'end'},
+  {s:'bronze',t:'silver',c:'an',p:'dbt incremental (merge)',d:'Dedupe by event_id, asset context; on the dbt schedule',dc:'ot-telemetry-silver'},
+  {s:'silver',t:'gold',c:'an',p:'dbt',d:'Gold models: KPIs, metric views and live views (history from Silver plus fresh edge from Bronze)'},
+  {s:'gold',t:'live',c:'an',xm:1418,ty:12,p:'dbt Gold models',d:'Only Gold is exposed; Bronze and Silver stay internal'},
+  {s:'live',t:'wan',c:'an',p:'Omni · SQL Warehouse',d:'Only interface to WERX Analytics; freshness in seconds',lab:'SQL'}];
 L.forEach((l,i)=>l.i=i);
 
 function route(l){
@@ -203,16 +203,16 @@ gz.selectAll('text').data(Z).join('text').attr('class','zt').attr('x',d=>d.x+14)
 [[790,632,'Firewall']].forEach(([x,y2,t],i)=>{
   gz.append('line').attr('class','fw').attr('x1',x).attr('x2',x).attr('y1',50).attr('y2',y2);
   gz.append('text').attr('class','bt').attr('x',x).attr('y',652).attr('text-anchor','middle').text(t);
-  gz.append('text').attr('class','bt').attr('x',x).attr('y',668).attr('text-anchor','middle').text('nur raus');
+  gz.append('text').attr('class','bt').attr('x',x).attr('y',668).attr('text-anchor','middle').text('outbound only');
 });
 const gg=gz.append('g').attr('class','grp');
 gg.append('rect').attr('x',1228).attr('y',244).attr('width',164).attr('height',330).attr('rx',8);
 gg.append('text').attr('class','gt').attr('x',1310).attr('y',263).attr('text-anchor','middle').text('dbt-Projekt');
 const uc=gz.append('g').attr('class','uc');
 uc.append('rect').attr('x',1060).attr('y',88).attr('width',545).attr('height',34).attr('rx',6);
-uc.append('text').attr('class','ns').attr('x',1332).attr('y',110).attr('text-anchor','middle').text('Unity Catalog · Rechte · Lineage · Audit für alle Tabellen');
+uc.append('text').attr('class','ns').attr('x',1332).attr('y',110).attr('text-anchor','middle').text('Unity Catalog · permissions · lineage · audit for all tables');
 
-// Linien
+// Lines
 const gl=svg.append('g');
 const paths=gl.selectAll('path.link').data(L).join('path')
   .attr('class',d=>'link'+(d.dash?' dash':'')).attr('d',route)
@@ -230,7 +230,7 @@ const place=t=>dots.each(function(d){const p=d.el.getPointAtLength((d.off*d.len+
 place(0);
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d3.timer(place);
 
-// Beschriftungen auf geraden Linien
+// Beschriftungen auf geraden Lines
 const glab=svg.append('g').attr('pointer-events','none');
 L.filter(l=>l.lab).forEach(l=>{
   const a=byId[l.s],b=byId[l.t],x=l.lx??(a.x+a.w/2+b.x-b.w/2)/2,y=l.ly??a.y+(l.sy||0)-11;
@@ -252,8 +252,8 @@ nodes.append('text').attr('class','ns').attr('x',d=>d.w/2).attr('y',d=>d.h/2+12)
 // Fokus und Detailpanel
 const info=document.getElementById('info');
 const nameOf=c=>LINES.find(o=>o.c===c).n;
-const flowLi=(l,dir)=>`<li><span class="sw" style="background:var(--${l.c})"></span><span>${dir==='in'?'von':'nach'} <b>${esc(byId[dir==='in'?l.s:l.t].t)}</b> · ${esc(l.p)}: ${esc(l.d)}</span></li>`;
-const DEFAULT=`<h3>Station oder Linie wählen</h3><p>Fahre über eine Box im Plan, tippe sie an oder wähle links eine Linie. Hier erscheinen dann alle Flüsse, die dort ankommen und abgehen.</p>`;
+const flowLi=(l,dir)=>`<li><span class="sw" style="background:var(--${l.c})"></span><span>${dir==='in'?'from':'to'} <b>${esc(byId[dir==='in'?l.s:l.t].t)}</b> · ${esc(l.p)}: ${esc(l.d)}</span></li>`;
+const DEFAULT=`<h3>Pick a station or line</h3><p>Hover over or tap a box in the map, or pick a line on the left. All flows going in and out are listed here.</p>`;
 function focus(ls){
   if(!ls){paths.classed('dim',false);dots.classed('dim',false);glab.selectAll('g').classed('dim',false);nodes.classed('dim',false).classed('on',false);return}
   const ln=new Set(ls.map(l=>l.i)),nn=new Set(ls.flatMap(l=>[l.s,l.t]));
@@ -267,7 +267,7 @@ function showNode(n){
 }
 function showLink(l){
   focus([l]);
-  info.innerHTML=`<h3>${esc(byId[l.s].t)} → ${esc(byId[l.t].t)}</h3><p>${esc(nameOf(l.c))} · ${esc(l.p)}</p><ul><li><span class="sw" style="background:var(--${l.c})"></span><span>${esc(l.d)}</span></li>${l.dc?`<li><span class="sw" style="background:var(--ink)"></span><span>Data Contract: <b>${esc(l.dc)}</b></span></li>`:''}</ul>`;
+  info.innerHTML=`<h3>${esc(byId[l.s].t)} → ${esc(byId[l.t].t)}</h3><p>${esc(nameOf(l.c))} · ${esc(l.p)}</p><ul><li><span class="sw" style="background:var(--${l.c})"></span><span>${esc(l.d)}</span></li>${l.dc?`<li><span class="sw" style="background:var(--ink)"></span><span>Data contract: <b>${esc(l.dc)}</b></span></li>`:''}</ul>`;
 }
 let line=null;
 function reset(){line=null;btns.forEach(b=>b.setAttribute('aria-pressed','false'));focus(null);info.innerHTML=DEFAULT}
