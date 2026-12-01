@@ -102,9 +102,9 @@ const N=[
   {id:'crc',x:910,y:540,t:'Crosser Ingest',s:'Zerobus-SDK-Modul'},
   {id:'zb',x:1130,y:540,t:'Zerobus Ingest',s:'Direkt in Delta'},
   {id:'lake',x:1310,y:170,t:'Lakebase',s:'PostgreSQL · Live-Zustand'},
-  {id:'bronze',x:1310,y:300,t:'Bronze',s:'Rohdaten, unverändert'},
-  {id:'silver',x:1310,y:420,t:'Silver',s:'dbt inkrementell · Dedupe'},
-  {id:'gold',x:1310,y:540,t:'Gold',s:'dbt · Live-Views · KPIs'},
+  {id:'bronze',x:1310,y:300,t:'Bronze',s:'Rohdaten · dbt-Source'},
+  {id:'silver',x:1310,y:420,t:'Silver',s:'inkrementell · Dedupe'},
+  {id:'gold',x:1310,y:540,t:'Gold',s:'Live-Views · KPIs'},
   {id:'apps',x:1717,y:170,t:'WERX Apps',s:'Echtzeit-Apps'},
   {id:'wan',x:1717,y:540,t:'WERX Analytics',s:'Live-Views · Omni'}];
 N.forEach(n=>{n.w=W[n.x];n.h=n.h||H});
@@ -167,6 +167,9 @@ gz.selectAll('text').data(Z).join('text').attr('class','zt').attr('x',d=>d.x+14)
   gz.append('text').attr('class','bt').attr('x',x).attr('y',652).attr('text-anchor','middle').text(t);
   if(i)gz.append('text').attr('class','bt').attr('x',x).attr('y',668).attr('text-anchor','middle').text('nur raus');
 });
+const gg=gz.append('g').attr('class','grp');
+gg.append('rect').attr('x',1228).attr('y',244).attr('width',164).attr('height',330).attr('rx',8);
+gg.append('text').attr('class','gt').attr('x',1310).attr('y',263).attr('text-anchor','middle').text('dbt-Projekt');
 const uc=gz.append('g').attr('class','uc');
 uc.append('rect').attr('x',1060).attr('y',88).attr('width',545).attr('height',34).attr('rx',6);
 uc.append('text').attr('class','ns').attr('x',1332).attr('y',110).attr('text-anchor','middle').text('Unity Catalog · Rechte · Lineage · Audit für alle Tabellen');
