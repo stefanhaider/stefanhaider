@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Data Platform Vision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Architektur-Poster im TGW-Stil, sachlich, für Präsentation und Entscheidung
+   IDEA: die bekannte "Cloud Data Platform Architecture"-Tafel, neu bestückt mit der IST-Vision
+   PICTURE: Spalten Sources → Collect → Ingest → Store & Process → Serve → Application & Analysis → Users, Bänder für Governance und Plattform
+   COLOUR and TYPE: helles Grau mit blauen Spaltentiteln wie das Original, TGW-Verlauf Rot→Gelb als Akzent; Figtree
+   LAYOUT: schmale Kopfleiste mit Vollbild-Knopf, darunter die Tafel bildschirmfüllend */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#1b1e23,#eef1f5);--mute:light-dark(#5b626d,#9aa3af);
+  --panel:light-dark(#eceef1,#171c23);--col:light-dark(#dfe2e7,#202731);--colb:light-dark(#b9bfc8,#3a4350);--tile:light-dark(#fff,#0e1116);
+  --blue:light-dark(#1c6fc4,#5aa2ee);--hot:#e2231a;--gold:#f5b800;--line:light-dark(#2a2e35,#cfd5dd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+.stripe{height:6px;flex:none;background:linear-gradient(90deg,#e2231a,#f07d00 55%,#f5b800)}
+#stage{flex:1;display:flex;flex-direction:column;background:var(--bg);min-height:0}
+#stage.pfs{position:fixed;inset:0;z-index:10}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px max(2vw,14px);border-bottom:3px solid var(--ink)}
+h1{font-weight:800;font-size:clamp(20px,2.2vw,28px);line-height:1.05;margin:0;margin-inline-end:auto}
+h1 span{font-weight:600;color:var(--mute);font-size:.7em}
+#fs{min-height:44px;padding:6px 14px;border:2px solid var(--ink);border-radius:8px;background:var(--ink);color:var(--bg);font:600 14px Figtree,sans-serif;cursor:pointer}
+#fs:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{position:relative;flex:1;min-height:460px;overflow:auto}
+.wrap svg{display:block;width:100%;height:100%;min-width:1150px;min-height:700px}
+.note{font-size:13px;color:var(--mute);padding:8px max(2vw,14px);margin:0}
+/* SVG */
+.frame{fill:var(--panel);stroke:var(--colb);stroke-width:2}
+.col{fill:var(--col);stroke:var(--colb);stroke-width:1.5}
+.grp{fill:none;stroke:var(--colb);stroke-width:1.5;stroke-dasharray:5 4}
+.ch{font:800 17px Figtree,sans-serif;fill:var(--blue)}
+.gh{font:800 12px Figtree,sans-serif;fill:var(--blue)}
+.tile rect.b{fill:var(--tile);stroke:var(--line);stroke-width:1.6}
+.tile.dark rect.b{fill:#2b2d31;stroke:#2b2d31}
+.tt{font:800 13px Figtree,sans-serif;fill:var(--ink)}
+.ts{font:400 11px Figtree,sans-serif;fill:var(--mute)}
+.tile.dark .tt{fill:#fff}.tile.dark .ts{fill:#c9ccd1}
+.wm{font:800 13px Figtree,sans-serif}
+.ar{fill:none;stroke:var(--line);stroke-width:2.2;stroke-linejoin:round}
+.ar.hot{stroke:var(--hot);stroke-width:3}
+.ar.cold{stroke:var(--blue);stroke-width:3}
+.ar.dsh{stroke-dasharray:6 5}
+.al{font:600 11px Figtree,sans-serif;fill:var(--ink)}
+.al.hot{fill:var(--hot)}.al.cold{fill:var(--blue)}
+.alb{fill:var(--col)}
+.pb{font:600 11px Figtree,sans-serif;fill:var(--mute)}
+.br{stroke:var(--mute);stroke-width:2;fill:none}
+.fw{stroke:var(--ink);stroke-width:3;stroke-dasharray:2 6;stroke-linecap:round}
+.band{fill:var(--col);stroke:var(--colb);stroke-width:1.5}
+.pill rect{fill:var(--tile);stroke:var(--colb)}
+.pill text{font:600 12px Figtree,sans-serif;fill:var(--ink)}
+.bt{font:800 15px Figtree,sans-serif;fill:var(--ink)}
+.bs{font:400 12px Figtree,sans-serif;fill:var(--mute)}
+.icon{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lock rect{fill:#7ab648}.lock path{fill:none;stroke:#7ab648;stroke-width:3}
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"></div>
+<main id="stage">
+  <div class="bar">
+    <h1>Cloud Data Platform Architecture <span>Vision · IST</span></h1>
+    <button type="button" id="fs" aria-pressed="false">Vollbild</button>
+  </div>
+  <div class="wrap">
+    <svg id="v" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid meet" role="img"
+      aria-label="Vision der Cloud Data Platform: On-Premises sammeln Crosser IT und Crosser OT die Daten aus SAV, MFC/WM, Oracle, Siemens PLC, Energy Meter und Embedded Controller und geben sie an EMQX Edge Gateways. Diese senden per sMQTT an den Cloud MQTT Broker. Im Hot Path schreibt Crosser Serving nach Lakebase für WERX, im Cold Path schreibt Crosser Ingest per Zerobus in das Databricks Lakehouse mit dbt. Live-Views kombinieren Gold und Lakebase für Omni Analytics. Der TGW Data Manager verwaltet und versioniert Data Contracts und Data Products."></svg>
+  </div>
+  <p class="note">Logos von Databricks, PostgreSQL (Lakebase), RabbitMQ, MQTT und Siemens aus Simple Icons (CC0). Für TGW, WERX, Omni, Crosser, EMQX, dbt, Oracle und die Azure-Dienste stehen Platzhalter-Schriftzüge; die Original-Logos lassen sich einsetzen, sobald sie als Dateien vorliegen.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const ICON={"databricks": {"p": "M.95 14.184L12 20.403l9.919-5.55v2.21L12 22.662l-10.484-5.96-.565.308v.77L12 24l11.05-6.218v-4.317l-.515-.309L12 19.118l-9.867-5.653v-2.21L12 16.805l11.05-6.218V6.32l-.515-.308L12 11.974 2.647 6.681 12 1.388l7.76 4.368.668-.411v-.566L12 0 .95 6.27v.72L12 13.207l9.919-5.55v2.26L12 15.52 1.516 9.56l-.565.308Z", "c": "#FF3621"}, "postgresql": {"p": "M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z", "c": "#4169E1"}, "rabbitmq": {"p": "M23.035 9.601h-7.677a.956.956 0 01-.962-.962V.962a.956.956 0 00-.962-.956H10.56a.956.956 0 00-.962.956V8.64a.956.956 0 01-.962.962H5.762a.956.956 0 01-.961-.962V.962A.956.956 0 003.839 0H.959a.956.956 0 00-.956.962v22.076A.956.956 0 00.965 24h22.07a.956.956 0 00.962-.962V10.58a.956.956 0 00-.962-.98zm-3.86 8.152a1.437 1.437 0 01-1.437 1.443h-1.924a1.437 1.437 0 01-1.436-1.443v-1.917a1.437 1.437 0 011.436-1.443h1.924a1.437 1.437 0 011.437 1.443z", "c": "#FF6600"}, "mqtt": {"p": "M10.657 23.994h-9.45A1.212 1.212 0 0 1 0 22.788v-9.18h.071c5.784 0 10.504 4.65 10.586 10.386Zm7.606 0h-4.045C14.135 16.246 7.795 9.977 0 9.942V6.038h.071c9.983 0 18.121 8.044 18.192 17.956Zm4.53 0h-.97C21.754 12.071 11.995 2.407 0 2.372v-1.16C0 .55.544.006 1.207.006h7.64C15.733 2.49 21.257 7.789 24 14.508v8.291c0 .663-.544 1.195-1.207 1.195ZM16.713.006h6.092A1.19 1.19 0 0 1 24 1.2v5.914c-.91-1.242-2.046-2.65-3.158-3.762C19.588 2.11 18.122.987 16.714.005Z", "c": "#660066"}, "siemens": {"p": "M1.478 10.016c.24 0 .59.046 1.046.14v.726a2.465 2.465 0 0 0-.946-.213c-.41 0-.615.118-.615.354 0 .088.041.16.124.216.069.045.258.14.568.286.446.208.743.388.89.541.176.182.264.417.264.705 0 .415-.172.73-.516.949-.279.176-.64.264-1.085.264-.375 0-.753-.046-1.133-.139v-.755c.41.135.774.203 1.09.203.437 0 .655-.121.655-.362a.302.302 0 0 0-.095-.227c-.065-.065-.232-.155-.5-.27-.481-.208-.795-.384-.94-.53a.999.999 0 0 1-.284-.73c0-.377.137-.666.413-.864.272-.196.626-.294 1.064-.294zm21.19 0c.246 0 .565.04.956.123l.09.016v.727a2.471 2.471 0 0 0-.948-.213c-.409 0-.612.118-.612.354 0 .088.04.16.123.216.066.043.256.139.57.286.443.208.74.388.889.541.176.182.264.417.264.705 0 .415-.172.73-.514.949-.28.176-.643.264-1.087.264-.376 0-.754-.046-1.134-.139v-.755c.407.135.77.203 1.09.203.437 0 .655-.121.655-.362 0-.09-.03-.166-.092-.227-.066-.065-.233-.155-.503-.27-.48-.206-.793-.382-.94-.53a.997.997 0 0 1-.284-.732c0-.376.137-.664.413-.862.272-.196.627-.294 1.064-.294zm-12.674.066l.92 2.444.942-2.444h1.257v3.825h-.968v-2.708l-1.072 2.747h-.632l-1.052-2.747v2.708H8.67v-3.825zm-5.587 0v3.825H3.386v-3.825zm3.554 0v.692H6.327v.864H7.75v.63H6.327v.908h1.677v.73h-2.66v-3.824zm8.707 0v.692h-1.634v.864h1.422v.63h-1.422v.908h1.677v.73H14.05v-3.824zm1.898 0l1.255 2.56v-2.56h.719v3.825h-1.15l-1.288-2.595v2.595h-.72v-3.825z", "c": "#009999"}};
+const svg=d3.select('#v');
+const NS='http://www.w3.org/2000/svg';
+const defs=svg.append('defs');
+[['a','var(--line)'],['h','var(--hot)'],['c','var(--blue)']].forEach(([id,c])=>defs.append('marker').attr('id','m'+id).attr('viewBox','0 0 10 10').attr('refX',9).attr('refY',5)
+  .attr('markerWidth',8).attr('markerHeight',8).attr('orient','auto-start-reverse').append('path').attr('d','M0,0L10,5L0,10z').attr('fill',c));
+const g0=svg.append('g'),gA=svg.append('g'),gT=svg.append('g'),gL=svg.append('g');
+
+// Rahmen, Spalten
+g0.append('rect').attr('class','frame').attr('x',14).attr('y',14).attr('width',1572).attr('height',932).attr('rx',28);
+const COLS=[[30,'Sources',190],[235,'Collect · Edge',340],[600,'Ingest',170],[790,'Store & Process',310],[1115,'Serve',170],[1300,'App & Analysis',160],[1475,'Users',95]];
+COLS.forEach(([x,t,w])=>{g0.append('rect').attr('class','col').attr('x',x).attr('y',112).attr('width',w).attr('height',632).attr('rx',16);
+  g0.append('text').attr('class','ch').attr('x',x+w/2).attr('y',140).attr('text-anchor','middle').text(t)});
+[[30,575,'On-Premises (Customer Site)'],[600,1570,'Cloud (Azure)']].forEach(([a,b,t])=>{
+  g0.append('path').attr('class','br').attr('d',`M${a},100V90H${b}V100`);g0.append('text').attr('class','pb').attr('x',a).attr('y',82).text(t)});
+g0.append('line').attr('class','fw').attr('x1',587).attr('x2',587).attr('y1',112).attr('y2',744);
+g0.append('text').attr('class','pb').attr('x',587).attr('y',762).attr('text-anchor','middle').text('Firewall · nur ausgehend');
+// Gruppen
+const grp=(x,y,w,h,t)=>{g0.append('rect').attr('class','grp').attr('x',x).attr('y',y).attr('width',w).attr('height',h).attr('rx',10);
+  if(t)g0.append('text').attr('class','gh').attr('x',x+10).attr('y',y+16).text(t)};
+grp(38,158,174,288,'IT Network');grp(38,456,174,278,'OT Network');
+grp(243,158,324,288,'IT');grp(243,456,324,278,'OT');
+grp(800,158,290,576,'Databricks');
+
+// Logos
+function logo(g,kind,x,y,s){
+  s=s||26;
+  if(ICON[kind]){const e=g.append('g').attr('transform',`translate(${x},${y}) scale(${s/24})`);e.append('path').attr('d',ICON[kind].p).attr('fill',ICON[kind].c);return}
+  const t=g.append('g').attr('transform',`translate(${x},${y})`);
+  const W=(txt,fill,bg,fg)=>{t.append('rect').attr('width',s*3.4).attr('height',s).attr('rx',4).attr('fill',bg);t.append('text').attr('class','wm').attr('x',s*1.7).attr('y',s*0.72).attr('text-anchor','middle').attr('fill',fg).attr('font-size',s*0.62).text(txt)};
+  switch(kind){
+    case 'crosser':W('crosser','','#0b2a4a','#fff');break;
+    case 'emqx':W('EMQX','','#5b3ec8','#fff');break;
+    case 'oracle':W('ORACLE','','#fff','#c74634');t.select('rect').attr('stroke','#c74634');break;
+    case 'dbt':W('dbt','','#ff694b','#fff');break;
+    case 'zerobus':W('Zerobus','','#1b3139','#fff');break;
+    case 'werx':W('WERX','','#111','#fff');break;
+    case 'omni':W('OMNI','','#13a89e','#fff');break;
+    case 'modbus':t.append('rect').attr('class','icon').attr('x',3).attr('y',2).attr('width',20).attr('height',22).attr('rx',3);t.append('path').attr('class','icon').attr('d','M7 8h12M7 13h8M7 18h10');break;
+    case 'chip':t.append('rect').attr('class','icon').attr('x',5).attr('y',5).attr('width',16).attr('height',16).attr('rx',2);t.append('path').attr('class','icon').attr('d','M9 1v4M13 1v4M17 1v4M9 21v4M13 21v4M17 21v4M1 9h4M1 13h4M1 17h4M21 9h4M21 13h4M21 17h4');break;
+    case 'views':t.append('rect').attr('class','icon').attr('x',2).attr('y',4).attr('width',22).attr('height',18).attr('rx',3);t.append('path').attr('class','icon').attr('d','M2 10h22M9 10v12');break;
+    case 'user':t.append('circle').attr('class','icon').attr('cx',14).attr('cy',8).attr('r',6);t.append('path').attr('class','icon').attr('d','M3 26c1-7 6-10 11-10s10 3 11 10');break;
+    case 'users':t.append('circle').attr('class','icon').attr('cx',10).attr('cy',8).attr('r',5);t.append('circle').attr('class','icon').attr('cx',21).attr('cy',10).attr('r',4);t.append('path').attr('class','icon').attr('d','M1 26c1-6 4-9 9-9s8 3 9 9M18 18c4 0 7 2 8 7');break;
+  }
+}
+function lock(x,y){const l=gT.append('g').attr('class','lock').attr('transform',`translate(${x},${y})`);l.append('path').attr('d','M4 9V6a5 5 0 0 1 10 0v3');l.append('rect').attr('y',9).attr('width',18).attr('height',14).attr('rx',2)}
+
+// Kacheln: id, x, y (Mitte), w, h, logo, Titel, Untertitel, Hinweis
+const T=[
+ ['sav',125,215,174,52,'mqtt','SAV','Lagerautomation · MQTT','Publiziert direkt an das Edge Gateway IT'],
+ ['mfc',125,290,174,52,'rabbitmq','MFC / Pick Center','WM · AMQP · RabbitMQ','Subscribe auf Queues und Exchanges'],
+ ['ora',125,382,174,66,'oracle','Oracle DB','CILOG · WM · WS · TS','SQL/OAQ, Polling bzw. geplante Abfragen'],
+ ['plc',125,505,174,52,'siemens','Siemens PLC','S7 · OPC UA geplant','Polling bzw. Tag-Subscription'],
+ ['em',125,585,174,52,'modbus','Energy Meter','Modbus','Polling'],
+ ['emb',125,665,174,52,'chip','Embedded Controller','UDP / TCP','Receive'],
+ ['crit',325,300,150,66,'crosser','Crosser IT','Data Collector','Sammelt MFC/WM und Oracle'],
+ ['gwit',497,300,140,66,'emqx','Edge Gateway IT','24 h Puffer','EMQX mit 24 h lokalem Puffer'],
+ ['crot',325,585,150,66,'crosser','Crosser OT','Data Collector','Sammelt PLC, Energy Meter, Embedded Controller'],
+ ['gwot',497,585,140,66,'emqx','Edge Gateway OT','24 h Puffer','EMQX mit 24 h lokalem Puffer'],
+ ['brk',685,440,156,66,'emqx','Cloud MQTT Broker','Azure VM','Empfängt beide Gateways per sMQTT (TLS)'],
+ ['crs',685,240,156,66,'crosser','Crosser Serving','Aggregation · Upsert','Hot Path: schreibt Live-Zustand nach Lakebase'],
+ ['cri',685,640,156,66,'crosser','Crosser Ingest','Zerobus-SDK','Cold Path: schreibt per Zerobus ins Lakehouse'],
+ ['zb',860,640,110,66,'zerobus','Zerobus','direkt in Delta','Committed in Delta: P99 < 5 s'],
+ ['lh',1018,540,130,260,'databricks','Lakehouse','dbt projects · SQL Endpoint','Bronze → Silver → Gold mit dbt; nach außen nur Gold'],
+ ['lake',1200,240,156,52,'postgresql','Lakebase','PostgreSQL','Serving für WERX und Live-Views'],
+ ['live',1200,470,156,52,'views','Live-Views','Gold + Lakebase','Über das Databricks SQL Warehouse'],
+ ['werx',1380,240,146,66,'werx','WERX Apps','Echtzeit-Apps','WERX Apps lesen Lakebase',1],
+ ['omni',1380,470,146,66,'omni','Omni Analytics','in WERX eingebettet','Dashboards auf den Live-Views'],
+ ['ext',1522,252,90,90,'user','External User','',''],
+ ['int',1522,482,90,90,'users','Internal User Groups','','']];
+const byId={};
+T.forEach(([id,x,y,w,h,lg,t,s,hint,dark])=>{
+  byId[id]={x,y,w,h};
+  const g=gT.append('g').attr('class','tile'+(dark?' dark':'')).attr('transform',`translate(${x-w/2},${y-h/2})`);
+  if(hint)g.append('title').text(`${t}: ${hint}`);
+  if(id==='ext'||id==='int'){logo(g,lg,w/2-14,0,28);g.append('text').attr('class','tt').attr('x',w/2).attr('y',50).attr('text-anchor','middle').text(t.split(' ').slice(0,2).join(' '));
+    if(t.split(' ').length>2)g.append('text').attr('class','tt').attr('x',w/2).attr('y',66).attr('text-anchor','middle').text(t.split(' ').slice(2).join(' '));return}
+  g.append('rect').attr('class','b').attr('width',w).attr('height',h).attr('rx',8);
+  if(id==='lh'){
+    logo(g,'databricks',w/2-16,14,32);
+    g.append('text').attr('class','tt').attr('x',w/2).attr('y',66).attr('text-anchor','middle').attr('font-size',15).text('Lakehouse');
+    g.append('text').attr('class','ts').attr('x',w/2).attr('y',82).attr('text-anchor','middle').text('Delta Lake');
+    [['Bronze','#b07a45'],['Silver','#8f969e'],['Gold','#d4a017']].forEach(([n,c],i)=>{const yy=96+i*30;
+      g.append('rect').attr('x',22).attr('y',yy).attr('width',w-44).attr('height',22).attr('rx',11).attr('fill',c);
+      g.append('text').attr('x',w/2).attr('y',yy+15).attr('text-anchor','middle').attr('fill','#fff').attr('font-weight',800).attr('font-size',12).text(n)});
+    logo(g,'dbt',14,196,14);g.append('text').attr('class','ts').attr('x',66).attr('y',207).text('dbt projects');
+    g.append('text').attr('class','ts').attr('x',w/2).attr('y',238).attr('text-anchor','middle').text('SQL Endpoint');
+    return}
+  const wm=['crosser','emqx','oracle','zerobus','werx','omni'].includes(lg);
+  if(wm){logo(g,lg,10,8,18);g.append('text').attr('class','tt').attr('x',10).attr('y',h-24).text(t);g.append('text').attr('class','ts').attr('x',10).attr('y',h-10).text(s);return}
+  logo(g,lg,8,(h-24)/2,24);
+  g.append('text').attr('class','tt').attr('x',40).attr('y',h/2-3).text(t);
+  g.append('text').attr('class','ts').attr('x',40).attr('y',h/2+12).text(s);
+});
+// Unity Catalog im Databricks-Rahmen
+const uc=gT.append('g').attr('transform','translate(815,178)');
+uc.append('rect').attr('width',262).attr('height',28).attr('rx',14).attr('fill','var(--tile)').attr('stroke','var(--colb)');
+logo(uc,'databricks',10,6,16);uc.append('text').attr('class','ts').attr('x',34).attr('y',18).text('Unity Catalog · Rechte · Lineage · Audit');
+lock(1458,204);lock(1458,492);
+
+// Pfeile
+const R=(pts)=>{let d='M'+pts[0].join(',');for(let i=1;i<pts.length-1;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],[x2,y2]=pts[i+1];
+  const r=10,ux=Math.sign(x1-x0),uy=Math.sign(y1-y0),vx=Math.sign(x2-x1),vy=Math.sign(y2-y1);
+  d+=`L${x1-ux*r},${y1-uy*r}Q${x1},${y1} ${x1+vx*r},${y1+vy*r}`}return d+'L'+pts[pts.length-1].join(',')};
+const A=(pts,cls,lab,lx,ly,both)=>{const m=cls&&cls.includes('hot')?'h':cls&&cls.includes('cold')?'c':'a';
+  const p=gA.append('path').attr('class','ar '+(cls||'')).attr('d',R(pts)).attr('marker-end',`url(#m${m})`);
+  if(both)p.attr('marker-start',`url(#m${m})`);
+  if(lab){const t=gL.append('text').attr('class','al '+(cls||'')).attr('x',lx).attr('y',ly).attr('text-anchor','middle').text(lab);
+    const bb=t.node().getBBox();gL.insert('rect','text').attr('class','alb').attr('x',bb.x-3).attr('y',bb.y-1).attr('width',bb.width+6).attr('height',bb.height+2).attr('rx',3);}};
+const r=id=>byId[id].x+byId[id].w/2, l=id=>byId[id].x-byId[id].w/2, t=id=>byId[id].y-byId[id].h/2, b=id=>byId[id].y+byId[id].h/2;
+// IT
+A([[r('sav'),215],[byId.gwit.x,215],[byId.gwit.x,t('gwit')]],'','MQTT',360,211);
+A([[r('mfc'),290],[l('crit'),290]]);
+A([[r('ora'),382],[229,382],[229,312],[l('crit'),312]]);
+A([[r('crit'),300],[l('gwit'),300]]);
+// OT
+A([[r('plc'),505],[229,505],[229,575],[l('crot'),575]]);
+A([[r('em'),585],[l('crot'),585]]);
+A([[r('emb'),665],[229,665],[229,595],[l('crot'),595]]);
+A([[r('crot'),585],[l('gwot'),585]]);
+// Gateways → Broker
+A([[r('gwit'),300],[592,300],[592,432],[l('brk'),432]],'','sMQTT',592,372);
+A([[r('gwot'),585],[592,585],[592,448],[l('brk'),448]],'','sMQTT',592,522);
+// Broker → Serving / Ingest
+A([[byId.brk.x,t('brk')],[byId.crs.x,b('crs')]],'','< 1 s',708,345);
+A([[byId.brk.x,b('brk')],[byId.cri.x,t('cri')]]);
+// Hot Path
+A([[r('crs'),240],[l('lake'),240]],'hot','Hot Path · Real Time < 1 s · PostgreSQL Upsert',942,231);
+// Cold Path
+A([[r('cri'),640],[l('zb'),640]],'cold');
+A([[r('zb'),640],[l('lh'),640]],'cold');
+gL.append('text').attr('class','al cold').attr('x',860).attr('y',692).attr('text-anchor','middle').text('Cold Path · P99 < 5 s');
+// Serve
+A([[r('lh'),470],[l('live'),470]],'','Gold',1103,461);
+A([[byId.lake.x,b('lake')],[byId.lake.x,t('live')]],'','Lakebase',1200,360);
+A([[r('lake'),240],[l('werx'),240]]);
+A([[r('live'),470],[l('omni'),470]]);
+A([[byId.omni.x,t('omni')],[byId.omni.x,b('werx')]],'dsh','embedded',1380,360);
+// Users
+A([[r('werx'),240],[1504,240]],'dsh','',0,0,1);
+A([[r('omni'),470],[1504,470]],'dsh','',0,0,1);
+A([[r('werx'),258],[1466,258],[1466,458],[1504,458]],'dsh','',0,0,1);
+
+// Governance-Band: TGW Data Manager
+const gb=g0.append('g');
+gb.append('rect').attr('class','band').attr('x',30).attr('y',780).attr('width',1540).attr('height',70).attr('rx',14);
+const dm=gb.append('g').attr('transform','translate(48,791)');
+dm.append('rect').attr('width',176).attr('height',48).attr('rx',6).attr('fill','#2b2d31');
+const gr=defs.append('linearGradient').attr('id','tgwg');gr.append('stop').attr('offset','0').attr('stop-color','#e2231a');gr.append('stop').attr('offset','1').attr('stop-color','#f5b800');
+const hub=dm.append('g').attr('transform','translate(26,24)').attr('stroke','#fff').attr('stroke-width',2).attr('fill','#fff');
+[[-14,-10],[-16,4],[-6,14],[8,14],[14,-2],[2,-15]].forEach(([x,y])=>{hub.append('line').attr('x1',0).attr('y1',0).attr('x2',x).attr('y2',y);hub.append('circle').attr('cx',x).attr('cy',y).attr('r',2.4)});
+hub.append('circle').attr('r',4.5);
+dm.append('text').attr('x',50).attr('y',22).attr('fill','#fff').attr('font-weight',800).attr('font-size',15).text('DATA');
+dm.append('text').attr('x',50).attr('y',38).attr('fill','#fff').attr('font-weight',800).attr('font-size',15).text('MANAGER');
+dm.append('rect').attr('x',50).attr('y',41).attr('width',116).attr('height',3).attr('fill','url(#tgwg)');
+gb.append('text').attr('class','bt').attr('x',244).attr('y',810).text('TGW Data Manager · Data Governance');
+gb.append('text').attr('class','bs').attr('x',244).attr('y',830).text('Verwaltet und versioniert Data Contracts (ODCS) und Data Products für alle Quellen, Topics und Tabellen; Rechte und Lineage über Unity Catalog.');
+[['Data Contracts',1210],['Data Products',1320],['Versionierung',1430]].forEach(([n,x])=>{const p=gb.append('g').attr('class','pill').attr('transform',`translate(${x},799)`);
+  p.append('rect').attr('width',100).attr('height',32).attr('rx',16);p.append('text').attr('x',50).attr('y',21).attr('text-anchor','middle').text(n)});
+
+// Plattform-Band
+const pb=g0.append('g');
+pb.append('rect').attr('class','band').attr('x',30).attr('y',862).attr('width',1540).attr('height',66).attr('rx',14);
+pb.append('text').attr('class','gh').attr('x',48).attr('y',900).text('Plattform');
+const P=['Microsoft Entra ID','Cost Management','Azure Key Vault','Azure Monitor','Microsoft Defender','Azure DevOps','Azure Policy'];
+P.forEach((n,i)=>{const x=140+i*204;const p=pb.append('g').attr('class','pill').attr('transform',`translate(${x},879)`);
+  p.append('rect').attr('width',188).attr('height',32).attr('rx',16);p.append('text').attr('x',94).attr('y',21).attr('text-anchor','middle').text(n)});
+}
+</script>
+<script>
+{
+const stage=document.getElementById('stage'),fs=document.getElementById('fs');
+const isFs=()=>!!document.fullscreenElement||stage.classList.contains('pfs');
+const sync=()=>{const on=isFs();fs.textContent=on?'Vollbild beenden':'Vollbild';fs.setAttribute('aria-pressed',String(on))};
+async function toggle(){
+  if(isFs()){if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}stage.classList.remove('pfs')}
+  else{try{await stage.requestFullscreen()}catch(e){stage.classList.add('pfs')}}
+  sync();
+}
+fs.addEventListener('click',toggle);
+document.addEventListener('fullscreenchange',sync);
+document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')toggle();if(e.key==='Escape'&&stage.classList.contains('pfs')){stage.classList.remove('pfs');sync()}});
+}
+</script>
+</body>
+</html>
