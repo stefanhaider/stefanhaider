@@ -15,7 +15,7 @@
    LAYOUT: Titel, großer Plan über volle Breite, darunter Linien + Details, Flusstabelle */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b626d,#9aa3af);
   --zone:light-dark(#f4f5f7,#151a21);--zoneb:light-dark(#d4d8de,#2c333d);--rule:light-dark(#e3e6ea,#232a33);
-  --ot:#e6261f;--it:#0a5cff;--zb:#ffb400;--an:#00a05a}
+  --ot:#e6261f;--it:#0a5cff;--tr:#ffb400;--an:#00a05a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -25,9 +25,9 @@ h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 
 .lead{font-size:17px;max-width:68ch;margin:0;color:var(--mute)}
 h2{font-weight:800;font-size:22px;margin:0 0 12px}
 .fig{margin:0;overflow-x:auto;border-top:4px solid var(--ink);padding-top:14px}
-.fig svg{display:block;width:100%;min-width:1080px;height:auto}
+.fig svg{display:block;width:100%;min-width:1200px;height:auto}
 .hint{display:none;font-size:13px;color:var(--mute);margin:8px 0 0}
-@media(max-width:1100px){.hint{display:block}}
+@media(max-width:1240px){.hint{display:block}}
 figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:80ch}
 .zone{fill:var(--zone);stroke:var(--zoneb);stroke-width:1.5}
 .zt{font:800 13px Figtree,sans-serif;fill:var(--ink)}
@@ -72,19 +72,19 @@ td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="stripe" aria-hidden="true"><i style="background:var(--ot)"></i><i style="background:var(--it)"></i><i style="background:var(--zb)"></i><i style="background:var(--an)"></i></div>
+<div class="stripe" aria-hidden="true"><i style="background:var(--ot)"></i><i style="background:var(--it)"></i><i style="background:var(--tr)"></i><i style="background:var(--an)"></i></div>
 
 <header class="band">
-  <h1>Einmal am Edge sammeln, zweimal nutzen</h1>
-  <p class="lead">OT- und IT-Daten der Intralogistikanlage laufen über einen Unified Namespace in den On-Prem-Historian und per Zerobus direkt in Delta-Tabellen in Databricks. Omni liest die Gold-Schicht über ein SQL Warehouse.</p>
+  <h1>Einmal in atvise sammeln, zweimal nutzen</h1>
+  <p class="lead">Jede Steuerung wird nur einmal angebunden: von atvise. Atvise versorgt den Leitstand und publiziert per MQTT; Crosser bringt OT- und IT-Daten über EMQX in die Cloud. Dort stehen sie in unter einer Sekunde für Echtzeit-Anwendungen bereit und landen per Zerobus nach etwa fünf Sekunden in Databricks.</p>
 </header>
 
 <section class="band" style="padding-top:0">
   <figure class="fig" id="fig">
-    <svg id="plan" viewBox="0 0 1400 720" role="img" aria-label="Netzplan: Steuerungen und IT-Systeme liefern über OPC UA und MQTT in einen Unified Namespace, von dort in den Historian und über einen Zerobus-Forwarder in der DMZ nach Databricks Bronze, Silver, Gold und weiter zu Omni."></svg>
+    <svg id="plan" viewBox="0 0 1600 690" role="img" aria-label="Netzplan Zielbild: Steuerungen liefern per OPC UA an atvise, atvise publiziert per MQTT an den Broker, Crosser in der DMZ sammelt OT- und IT-Daten und sendet per MQTTS an EMQX in der Cloud. Von dort gehen Daten an Echtzeit-Abnehmer und über Crosser Cloud per Zerobus nach Databricks Bronze, Silver, Gold und weiter zu Omni."></svg>
   </figure>
   <p class="hint">Plan seitlich verschieben, um alle Zonen zu sehen.</p>
-  <figcaption>Jede Farbe ist eine Linie, jede Box eine Station. Zwischen Edge und DMZ sowie zwischen DMZ und Cloud liegen Firewalls; alle Verbindungen in die Cloud gehen nur ausgehend über Port 443.</figcaption>
+  <figcaption>Jede Farbe ist eine Linie, jede Box eine Station. Gestrichelt: hochfrequente Diagnosedaten als Ausnahme direkt an Crosser. Zwischen Edge und DMZ sowie zwischen DMZ und Cloud liegen Firewalls; alle Verbindungen in die Cloud gehen nur ausgehend. Latenzen laut Databricks-Doku bzw. typisch für MQTT.</figcaption>
 </section>
 
 <section class="band grid" style="padding-top:0">
@@ -101,62 +101,64 @@ td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top
 </section>
 
 <section class="band pr" style="padding-top:0">
-  <div><h3>Nichts kommt von außen rein</h3><p>Forwarder und CDC-Gateway bauen die Verbindung zur Cloud selbst auf. Richtung OT-Zone ist kein Port offen.</p></div>
-  <div><h3>Puffer statt Datenlücke</h3><p>Fällt die Leitung aus, schreibt der Forwarder auf Disk und sendet später nach. Der Leitstand läuft on-prem ungestört weiter.</p></div>
-  <div><h3>Duplikate einplanen</h3><p>Zerobus liefert mindestens einmal. Jede Nachricht trägt eine event_id, Silver entfernt Doppelte.</p></div>
+  <div><h3>Eine Erfassung pro Steuerung</h3><p>Nur atvise spricht mit den SPSen. Leitstand und Cloud sehen denselben Wert mit demselben Zeitstempel aus demselben Asset-Modell.</p></div>
+  <div><h3>Echtzeit über EMQX, Analyse über Zerobus</h3><p>Apps und Alarmierung lesen live aus EMQX. Databricks bekommt dieselben Daten per Zerobus für Historie, KPIs und ML.</p></div>
+  <div><h3>Puffern und Duplikate einplanen</h3><p>Crosser puffert bei Leitungsausfall. MQTT mit QoS 1 und Zerobus liefern mindestens einmal; die event_id aus Crosser macht die Deduplizierung in Silver eindeutig.</p></div>
+  <div><h3>Atvise redundant betreiben</h3><p>Atvise ist jetzt Leitstand und Datenquelle zugleich. Redundanz, Lasttest und die Lizenz für zusätzliche Datenpunkte gehören zur Umstellung.</p></div>
 </section>
-<p class="band note" style="padding-top:0">Systemnamen wie S7, TimescaleDB oder SAP sind Beispiele und durch eure tatsächlichen Systeme zu ersetzen.</p>
+<p class="band note" style="padding-top:0">Systemnamen wie S7, Beckhoff oder SAP sind Beispiele und durch eure tatsächlichen Systeme zu ersetzen.</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LINES=[
-  {c:'ot',n:'OT-Linie',d:'Steuerungen → OPC UA → UNS → Historian'},
-  {c:'it',n:'IT-Linie',d:'WMS und ERP per CDC nach Databricks'},
-  {c:'zb',n:'Zerobus-Linie',d:'UNS → Forwarder → Bronze'},
+  {c:'ot',n:'OT-Linie',d:'SPS → atvise → MQTT-Broker → Crosser'},
+  {c:'it',n:'IT-Linie',d:'WMS und ERP → Crosser, wie bisher'},
+  {c:'tr',n:'Transport-Linie',d:'Crosser → EMQX (< 1 s) → Crosser Cloud → Zerobus'},
   {c:'an',n:'Analytics-Linie',d:'Bronze → Silver → Gold → Omni'}];
-const W={140:200,430:190,680:140,900:140,1100:140,1300:150},H=46;
+const W={140:200,430:190,680:150,910:150,1130:140,1310:140,1510:130},H=46;
 const N=[
-  {id:'plc',x:140,y:120,t:'SPS / Steuerungen',s:'S7 · Beckhoff · CODESYS'},
-  {id:'sorter',x:140,y:185,t:'Sorter · Shuttles',s:'Fördertechnik, Hubstationen'},
-  {id:'agv',x:140,y:250,t:'AGV/AMR-Flotte',s:'Flottenmanager · VDA 5050'},
-  {id:'scan',x:140,y:315,t:'Scanner · RFID · Waagen',s:'Identifikationspunkte'},
-  {id:'energy',x:140,y:380,t:'Energiezähler',s:'Modbus · M-Bus'},
-  {id:'wms',x:140,y:500,t:'WMS / MFR',s:'Aufträge · Transporte'},
-  {id:'erp',x:140,y:560,t:'ERP (SAP)',s:'Artikel · Bestellungen'},
+  {id:'plc',x:140,y:110,t:'SPS / Steuerungen',s:'S7 · Beckhoff · CODESYS'},
+  {id:'sorter',x:140,y:170,t:'Sorter · Shuttles',s:'Fördertechnik, Hubstationen'},
+  {id:'energy',x:140,y:230,t:'Energiezähler',s:'Modbus · M-Bus'},
+  {id:'scan',x:140,y:290,t:'Scanner · RFID',s:'Identifikationspunkte'},
+  {id:'agv',x:140,y:350,t:'AGV/AMR-Flotte',s:'Flottenmanager · VDA 5050'},
+  {id:'diag',x:140,y:410,t:'Antriebsdiagnose',s:'hochfrequent · Ausnahme'},
+  {id:'wms',x:140,y:525,t:'WMS / MFR',s:'Aufträge · Transporte'},
+  {id:'erp',x:140,y:585,t:'ERP (SAP)',s:'Artikel · Bestellungen'},
   {id:'hmi',x:430,y:110,t:'Leitstand',s:'atvise HMI im Browser'},
-  {id:'opc',x:430,y:210,t:'OPC UA Server',s:'atvise · Asset-Modell'},
-  {id:'mqtt',x:430,y:320,t:'MQTT Broker · UNS',s:'ISA-95 Topics · TLS'},
-  {id:'hist',x:430,y:440,t:'Historian',s:'TimescaleDB · Grafana'},
-  {id:'fwd',x:680,y:320,t:'Zerobus-Forwarder',s:'Protobuf · Disk-Puffer'},
-  {id:'gw',x:680,y:560,t:'CDC-Gateway',s:'Lakeflow Connect'},
-  {id:'zb',x:900,y:320,t:'Zerobus Ingest',s:'Direkt in Delta'},
-  {id:'lfc',x:900,y:560,t:'Lakeflow Connect',s:'Ingestion-Pipeline'},
-  {id:'bronze',x:1100,y:320,t:'Bronze',s:'Rohdaten, unverändert'},
-  {id:'silver',x:1100,y:440,t:'Silver',s:'Dedupe · Kontext'},
-  {id:'gold',x:1100,y:560,t:'Gold',s:'KPIs · Metric Views'},
-  {id:'omni',x:1300,y:560,t:'Omni',s:'Semantik · Dashboards'},
-  {id:'users',x:1300,y:670,t:'Fachbereiche',s:'Leitung · Planung · IH'}];
-N.forEach(n=>n.w=W[n.x]);
+  {id:'atv',x:430,y:230,t:'atvise SCADA',s:'OPC UA · Alarme · Archiv'},
+  {id:'mqtt',x:430,y:350,t:'MQTT Broker · UNS',s:'ISA-95 Topics · TLS'},
+  {id:'cro',x:680,y:370,h:80,t:'Crosser Node',s:'Mapping · Puffer'},
+  {id:'rt',x:910,y:190,t:'Echtzeit-Abnehmer',s:'Apps · Alarmierung'},
+  {id:'emqx',x:910,y:350,t:'EMQX',s:'Echtzeit-Bus · Cluster'},
+  {id:'crc',x:910,y:500,t:'Crosser Cloud',s:'Zerobus-SDK-Modul'},
+  {id:'zb',x:1130,y:500,t:'Zerobus Ingest',s:'Direkt in Delta'},
+  {id:'bronze',x:1310,y:260,t:'Bronze',s:'Rohdaten, unverändert'},
+  {id:'silver',x:1310,y:380,t:'Silver',s:'Dedupe · Kontext'},
+  {id:'gold',x:1310,y:500,t:'Gold',s:'KPIs · Metric Views'},
+  {id:'omni',x:1510,y:500,t:'Omni',s:'Semantik · BI'},
+  {id:'users',x:1510,y:620,t:'Fachbereiche',s:'Leitung · Planung'}];
+N.forEach(n=>{n.w=W[n.x];n.h=n.h||H});
 const byId=Object.fromEntries(N.map(n=>[n.id,n]));
 const L=[
-  {s:'plc',t:'opc',c:'ot',xm:280,p:'OPC UA',d:'Zustände, Zähler, Störungen'},
-  {s:'sorter',t:'opc',c:'ot',xm:280,p:'OPC UA',d:'Durchsatz, Belegung, Störungen'},
-  {s:'agv',t:'mqtt',c:'ot',xm:300,p:'VDA 5050 / MQTT',d:'Position, Auftragsstatus, Akku'},
-  {s:'scan',t:'mqtt',c:'ot',sy:5,p:'MQTT',d:'Behälter-ID, Gewicht, Zeitstempel'},
-  {s:'energy',t:'mqtt',c:'ot',xm:300,p:'Modbus → MQTT',d:'Leistung und Energie je Gewerk'},
-  {s:'opc',t:'hmi',c:'ot',p:'OPC UA',d:'Live-Werte und Bedienung'},
-  {s:'opc',t:'mqtt',c:'ot',p:'OPC UA → MQTT',d:'Telemetrie und Events ins UNS'},
-  {s:'mqtt',t:'hist',c:'ot',p:'MQTT Subscribe',d:'Rohauflösung, 30–90 Tage'},
-  {s:'wms',t:'mqtt',c:'it',xm:312,ty:12,dash:1,p:'MQTT (optional)',d:'Transportauftrag gestartet / beendet'},
-  {s:'wms',t:'gw',c:'it',p:'CDC',d:'Aufträge, Transporte, Lagerplätze'},
-  {s:'erp',t:'gw',c:'it',p:'CDC',d:'Artikel, Bestellungen, Stammdaten',lab:'CDC'},
-  {s:'mqtt',t:'fwd',c:'zb',p:'MQTT · TLS',d:'Abo der relevanten Topics',lab:'TLS · Topics'},
-  {s:'fwd',t:'zb',c:'zb',p:'gRPC · Protobuf · 443',d:'Stream mit OAuth M2M (Service Principal)',lab:'gRPC · 443'},
-  {s:'zb',t:'bronze',c:'zb',p:'Delta-Append',d:'telemetry_raw, events_raw, transactions_raw',lab:'Delta'},
-  {s:'gw',t:'lfc',c:'it',p:'HTTPS · 443',d:'Änderungen aus WMS- und ERP-Datenbanken',lab:'HTTPS · 443'},
-  {s:'lfc',t:'bronze',c:'it',ty:12,p:'Delta',d:'WMS- und ERP-Tabellen'},
+  {s:'plc',t:'atv',c:'ot',xm:280,p:'OPC UA / S7-Treiber',d:'Zustände, Zähler, Störungen – einmal pro Steuerung'},
+  {s:'sorter',t:'atv',c:'ot',xm:280,p:'OPC UA',d:'Durchsatz, Belegung, Störungen'},
+  {s:'energy',t:'atv',c:'ot',p:'Modbus',d:'Leistung und Energie je Gewerk'},
+  {s:'atv',t:'hmi',c:'ot',p:'intern',d:'Live-Werte, Bedienung, Alarme'},
+  {s:'atv',t:'mqtt',c:'ot',p:'MQTT Publish (QoS 1)',d:'Werte, Alarme, Zustände mit Quell-Zeitstempel',lab:'MQTT',lx:440,ly:294},
+  {s:'scan',t:'mqtt',c:'ot',xm:300,p:'MQTT',d:'Behälter-ID, Gewicht (falls nicht über SPS)'},
+  {s:'agv',t:'mqtt',c:'ot',p:'VDA 5050 / MQTT',d:'Position, Auftragsstatus, Akku'},
+  {s:'mqtt',t:'cro',c:'ot',ty:-20,p:'MQTT Subscribe',d:'Crosser abonniert die freigegebenen Topics',lab:'MQTT'},
+  {s:'diag',t:'cro',c:'ot',xm:582,ty:10,dash:1,p:'direkt (Ausnahme)',d:'Hochfrequente Daten, die nicht ins SCADA gehören'},
+  {s:'wms',t:'cro',c:'it',xm:594,ty:30,p:'SQL / REST / Events',d:'Aufträge, Transporte, Lagerplätze'},
+  {s:'erp',t:'cro',c:'it',xm:594,ty:30,p:'SQL / REST',d:'Artikel, Bestellungen, Stammdaten'},
+  {s:'cro',t:'emqx',c:'tr',sy:-20,p:'MQTTS (TLS, QoS 1)',d:'Nur ausgehend, persistente Session, Puffer bei Leitungsausfall',lab:'MQTTS'},
+  {s:'emqx',t:'rt',c:'tr',p:'MQTT',d:'Live-Daten in Millisekunden bis unter 1 s',lab:'< 1 s',lx:946,ly:274},
+  {s:'emqx',t:'crc',c:'tr',p:'MQTT Shared Subscription',d:'Crosser Cloud konsumiert alle Daten-Topics'},
+  {s:'crc',t:'zb',c:'tr',p:'gRPC · Protobuf · 443',d:'Stream mit OAuth M2M (Service Principal)',lab:'Zerobus'},
+  {s:'zb',t:'bronze',c:'tr',xm:1220,p:'Delta-Append',d:'In der Tabelle sichtbar nach ca. 5 s (P50)',lab:'≈ 5 s',lx:1214,ly:378,la:'end'},
   {s:'bronze',t:'silver',c:'an',p:'Lakeflow Pipelines',d:'Parsen, Dedupe per event_id, Asset-Kontext'},
   {s:'silver',t:'gold',c:'an',p:'Lakeflow Pipelines',d:'Durchsatz, Verfügbarkeit, MTBF/MTTR, Durchlaufzeit'},
   {s:'gold',t:'omni',c:'an',p:'SQL Warehouse',d:'Serverless, Rechte aus Unity Catalog',lab:'SQL'},
@@ -165,7 +167,7 @@ L.forEach((l,i)=>l.i=i);
 
 function route(l){
   const a=byId[l.s],b=byId[l.t];
-  if(a.x===b.x){const dn=b.y>a.y;return `M${a.x},${dn?a.y+H/2:a.y-H/2}V${dn?b.y-H/2:b.y+H/2}`}
+  if(a.x===b.x){const dn=b.y>a.y;return `M${a.x},${dn?a.y+a.h/2:a.y-a.h/2}V${dn?b.y-b.h/2:b.y+b.h/2}`}
   const sy=a.y+(l.sy||0),ty=b.y+(l.ty||0),x1=a.x+a.w/2,x2=b.x-b.w/2;
   if(Math.abs(sy-ty)<1)return `M${x1},${sy}H${x2}`;
   const xm=l.xm??(x1+x2)/2,r=10,d=ty>sy?1:-1;
@@ -179,25 +181,25 @@ LINES.forEach(o=>defs.append('marker').attr('id','ar-'+o.c).attr('viewBox','0 0 
   .append('path').attr('d','M0,0L10,5L0,10z').attr('fill',`var(--${o.c})`));
 
 // Zonen
-const Z=[{x:20,y:50,w:240,h:370,t:'OT · Level 0–2'},{x:20,y:440,w:240,h:170,t:'IT-Systeme'},
-  {x:320,y:50,w:220,h:440,t:'Edge · Level 3'},{x:600,y:50,w:160,h:560,t:'DMZ'},
-  {x:820,y:50,w:360,h:560,t:'Databricks'},{x:1220,y:50,w:160,h:655,t:'Omni'}];
+const Z=[{x:20,y:50,w:240,h:390,t:'OT · Level 0–2'},{x:20,y:465,w:240,h:150,t:'IT-Systeme'},
+  {x:320,y:50,w:220,h:340,t:'Edge · Level 3'},{x:600,y:50,w:160,h:580,t:'DMZ'},
+  {x:820,y:50,w:180,h:580,t:'Cloud-Messaging'},{x:1040,y:50,w:360,h:580,t:'Databricks'},{x:1440,y:50,w:140,h:610,t:'Omni'}];
 const gz=svg.append('g');
 gz.selectAll('rect').data(Z).join('rect').attr('class','zone').attr('rx',10)
   .attr('x',d=>d.x).attr('y',d=>d.y).attr('width',d=>d.w).attr('height',d=>d.h);
 gz.selectAll('text').data(Z).join('text').attr('class','zt').attr('x',d=>d.x+14).attr('y',d=>d.y+22).text(d=>d.t);
-[[20,760,'On-Prem'],[820,1380,'Cloud']].forEach(([a,b,t])=>{
+[[20,760,'On-Prem'],[820,1580,'Cloud']].forEach(([a,b,t])=>{
   gz.append('path').attr('class','br').attr('fill','none').attr('d',`M${a},40V30H${b}V40`);
   gz.append('text').attr('class','bt').attr('x',a).attr('y',22).text(t);
 });
 [[570,'Firewall'],[790,'Firewall']].forEach(([x,t],i)=>{
-  gz.append('line').attr('class','fw').attr('x1',x).attr('x2',x).attr('y1',50).attr('y2',612);
-  gz.append('text').attr('class','bt').attr('x',x).attr('y',632).attr('text-anchor','middle').text(t);
-  if(i)gz.append('text').attr('class','bt').attr('x',x).attr('y',648).attr('text-anchor','middle').text('nur raus');
+  gz.append('line').attr('class','fw').attr('x1',x).attr('x2',x).attr('y1',50).attr('y2',632);
+  gz.append('text').attr('class','bt').attr('x',x).attr('y',652).attr('text-anchor','middle').text(t);
+  if(i)gz.append('text').attr('class','bt').attr('x',x).attr('y',668).attr('text-anchor','middle').text('nur raus');
 });
 const uc=gz.append('g').attr('class','uc');
-uc.append('rect').attr('x',840).attr('y',88).attr('width',320).attr('height',34).attr('rx',6);
-uc.append('text').attr('class','ns').attr('x',1000).attr('y',110).attr('text-anchor','middle').text('Unity Catalog · Rechte · Lineage · Audit für alle Tabellen');
+uc.append('rect').attr('x',1060).attr('y',88).attr('width',320).attr('height',34).attr('rx',6);
+uc.append('text').attr('class','ns').attr('x',1220).attr('y',110).attr('text-anchor','middle').text('Unity Catalog · Rechte · Lineage · Audit für alle Tabellen');
 
 // Linien
 const gl=svg.append('g');
@@ -220,9 +222,9 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d3.timer(place);
 // Beschriftungen auf geraden Linien
 const glab=svg.append('g').attr('pointer-events','none');
 L.filter(l=>l.lab).forEach(l=>{
-  const a=byId[l.s],b=byId[l.t],x=(a.x+a.w/2+b.x-b.w/2)/2,y=a.y+(l.sy||0)-11;
+  const a=byId[l.s],b=byId[l.t],x=l.lx??(a.x+a.w/2+b.x-b.w/2)/2,y=l.ly??a.y+(l.sy||0)-11;
   const g=glab.append('g').attr('class','lab').datum(l);
-  const tx=g.append('text').attr('x',x).attr('y',y+4).attr('text-anchor','middle').text(l.lab);
+  const tx=g.append('text').attr('x',x).attr('y',y+4).attr('text-anchor',l.la||(l.lx?'start':'middle')).text(l.lab);
   const bb=tx.node().getBBox();
   g.insert('rect','text').attr('x',bb.x-4).attr('y',bb.y-1).attr('width',bb.width+8).attr('height',bb.height+2).attr('rx',3);
 });
@@ -231,10 +233,10 @@ L.filter(l=>l.lab).forEach(l=>{
 const gn=svg.append('g');
 const nodes=gn.selectAll('g').data(N).join('g').attr('class','node').attr('tabindex',0)
   .attr('role','button').attr('aria-label',d=>`${d.t}: ${d.s}`)
-  .attr('transform',d=>`translate(${d.x-d.w/2},${d.y-H/2})`);
-nodes.append('rect').attr('width',d=>d.w).attr('height',H).attr('rx',7);
-nodes.append('text').attr('class','nt').attr('x',d=>d.w/2).attr('y',19).attr('text-anchor','middle').text(d=>d.t);
-nodes.append('text').attr('class','ns').attr('x',d=>d.w/2).attr('y',35).attr('text-anchor','middle').text(d=>d.s);
+  .attr('transform',d=>`translate(${d.x-d.w/2},${d.y-d.h/2})`);
+nodes.append('rect').attr('width',d=>d.w).attr('height',d=>d.h).attr('rx',7);
+nodes.append('text').attr('class','nt').attr('x',d=>d.w/2).attr('y',d=>d.h/2-4).attr('text-anchor','middle').text(d=>d.t);
+nodes.append('text').attr('class','ns').attr('x',d=>d.w/2).attr('y',d=>d.h/2+12).attr('text-anchor','middle').text(d=>d.s);
 
 // Fokus und Detailpanel
 const info=document.getElementById('info');
