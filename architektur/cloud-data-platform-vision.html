@@ -108,7 +108,7 @@ card('emb',130,646,176,54,'chip',22,'Embedded Controller','UDP/TCP receive');
 card('crit',330,268,124,62,'crosser',22,'Data Collector','Crosser IT collects MFC/WM and Oracle');
 card('gwit',478,268,124,62,'emqx',22,'Edge Gateway','EMQX edge gateway (IT) with 24 h local buffer');
 card('crot',330,566,124,62,'crosser',22,st==='ist'?'Data Collector':'Mapping · event_id',st==='ist'?'Crosser OT collects PLC, energy meter and embedded controller':'Crosser OT subscribes to the UNS on the OT edge gateway, maps the data to the data contracts, sets the event_id and publishes the result back for the cloud');
-if(st==='target')card('atv',330,488,124,54,'atvise',20,'SCADA · HMI','atvise collects all OT data via OPC UA, runs the control room and publishes it via MQTT into the UNS on the OT edge gateway');
+if(st==='target')card('atv',330,488,124,54,'atvise',20,'SCADA · connect X','atvise SCADA collects all OT data via OPC UA and runs the control room; the atvise connect X module (MQTT client) publishes the data into the UNS on the OT edge gateway');
 card('gwot',478,566,124,62,'emqx',22,st==='ist'?'Edge Gateway':'UNS Broker · Gateway',st==='ist'?'EMQX edge gateway (OT) with 24 h local buffer':'EMQX edge gateway (OT): UNS broker for atvise and Crosser, 24 h local buffer, bridges only the curated topics to the cloud');
 card('brk',655,418,136,62,'emqx',22,'Cloud Broker','EMQX on an Azure VM, receives both gateways via sMQTT (TLS)');
 card('crs',655,250,136,62,'crosser',22,'Serving','Crosser Serving: aggregation and upsert into Lakebase');
