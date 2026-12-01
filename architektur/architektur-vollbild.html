@@ -70,7 +70,7 @@ h1{font-weight:800;font-size:clamp(20px,2.2vw,28px);line-height:1.05;margin:0;ma
     <button type="button" id="fs" aria-pressed="false">Vollbild</button>
   </div>
   <div class="wrap">
-    <svg id="plan" viewBox="0 0 1800 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Netzplan: Im IT Network sammelt Crosser IT Daten aus MFC/Pick Center/WM (AMQP) und Oracle (SQL) für das Edge Gateway IT (EMQX); SAV publiziert direkt per MQTT an dieses Gateway. Im OT Network liefern Siemens PLC über atvise (OPC UA oder MQTT offen), Energy Meter und Embedded Controller an Crosser OT und das Edge Gateway OT. Beide Gateways senden per sMQTT an den Cloud MQTT Broker (EMQX auf Azure). Crosser Serving schreibt den Live-Zustand per PostgreSQL nach Lakebase, den die WERX Apps lesen. Crosser Ingest schreibt per Zerobus ins Lakehouse; dbt-Projekte bauen dort die Gold-Modelle. Live-Views kombinieren Gold und Lakebase für WERX Analytics mit Omni."></svg>
+    <svg id="plan" viewBox="0 0 1800 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Netzplan: Im IT Network sammelt Crosser IT Daten aus MFC/Pick Center/WM (AMQP) und Oracle (SQL) für das Edge Gateway IT (EMQX); SAV publiziert direkt per MQTT an dieses Gateway. Im OT Network sammelt atvise alle Daten von Siemens PLC, Energy Meter und Embedded Controller; Crosser OT holt sie von atvise (OPC UA oder MQTT offen) und gibt sie an das Edge Gateway OT. Beide Gateways senden per sMQTT an den Cloud MQTT Broker (EMQX auf Azure). Crosser Serving schreibt den Live-Zustand per PostgreSQL nach Lakebase, den die WERX Apps lesen. Crosser Ingest schreibt per Zerobus ins Lakehouse; dbt-Projekte bauen dort die Gold-Modelle. Live-Views kombinieren Gold und Lakebase für WERX Analytics mit Omni."></svg>
     <div id="info" aria-live="polite"></div>
   </div>
 </main>
@@ -79,7 +79,7 @@ h1{font-weight:800;font-size:clamp(20px,2.2vw,28px);line-height:1.05;margin:0;ma
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LINES=[
-  {c:'ot',n:'OT-Linie',d:'Siemens PLC → atvise → Crosser OT → Edge Gateway OT; Energy Meter und Embedded Controller direkt'},
+  {c:'ot',n:'OT-Linie',d:'PLC, Energy Meter, Embedded Controller → atvise → Crosser OT → Edge Gateway OT'},
   {c:'it',n:'IT-Linie',d:'MFC/WM, Oracle → Crosser IT → Edge Gateway IT; SAV direkt an Edge Gateway IT'},
   {c:'tr',n:'Transport-Linie',d:'Edge Gateways → sMQTT → Cloud MQTT Broker → Crosser Serving bzw. Crosser Ingest'},
   {c:'an',n:'Analytics-Linie',d:'Lakebase → WERX Apps · Lakehouse (dbt) + Lakebase → Live-Views → WERX Analytics'}];
@@ -90,13 +90,13 @@ const N=[
   {id:'ora',x:140,y:230,t:'Oracle DB',s:'CILOG, WM, WS, TS · SQL/OAQ'},
   {id:'crit',x:420,y:170,t:'Crosser IT',s:'Data Collector'},
   {id:'emqxit',x:650,y:170,t:'Edge Gateway IT',s:'EMQX · 24 h Puffer'},
-  {id:'plc',x:140,y:380,t:'Siemens PLC',s:'S7 · OPC UA geplant'},
-  {id:'energy',x:140,y:500,t:'Energy Meter',s:'Modbus'},
-  {id:'emb',x:140,y:570,t:'Embedded Controller',s:'UDP / TCP'},
-  {id:'atv',x:420,y:380,t:'atvise SCADA',s:'geplant · Leitstand'},
-  {id:'hmi',x:650,y:380,t:'Leitstand',s:'atvise HMI im Browser'},
-  {id:'crot',x:420,y:500,t:'Crosser OT',s:'Data Collector'},
-  {id:'emqxot',x:650,y:500,t:'Edge Gateway OT',s:'EMQX · 24 h Puffer'},
+  {id:'plc',x:140,y:370,t:'Siemens PLC',s:'S7 · OPC UA geplant'},
+  {id:'energy',x:140,y:440,t:'Energy Meter',s:'Modbus'},
+  {id:'emb',x:140,y:510,t:'Embedded Controller',s:'UDP / TCP'},
+  {id:'atv',x:420,y:440,t:'atvise SCADA',s:'Collector für alle OT-Daten'},
+  {id:'hmi',x:650,y:440,t:'Leitstand',s:'atvise HMI im Browser'},
+  {id:'crot',x:420,y:570,t:'Crosser OT',s:'Mapping · event_id'},
+  {id:'emqxot',x:650,y:570,t:'Edge Gateway OT',s:'EMQX · 24 h Puffer'},
   {id:'crt',x:910,y:170,t:'Crosser Serving',s:'Aggregation · Upsert'},
   {id:'emqx',x:910,y:350,t:'Cloud MQTT Broker',s:'EMQX · Azure VM'},
   {id:'crc',x:910,y:540,t:'Crosser Ingest',s:'Zerobus-SDK-Modul'},
@@ -113,11 +113,11 @@ const L=[
   {s:'mfc',t:'crit',c:'it',p:'AMQP (RabbitMQ)',d:'Subscribe auf Queues/Exchanges, auch WM-MFC-Nachrichten',lab:'AMQP'},
   {s:'ora',t:'crit',c:'it',xm:290,ty:12,p:'SQL / OAQ',d:'Polling bzw. geplante Abfragen (CILOG, WM, WS, TS)'},
   {s:'crit',t:'emqxit',c:'it',p:'MQTT',d:'Crosser IT publiziert an das IT-Gateway',lab:'MQTT'},
-  {s:'plc',t:'atv',c:'ot',p:'S7 (OPC UA geplant)',d:'Heute pollt Crosser die PLC direkt; Ziel: einmal über atvise',lab:'S7'},
+  {s:'plc',t:'atv',c:'ot',xm:290,ty:-12,p:'S7 (OPC UA geplant)',d:'Polling bzw. Tag-Subscription durch atvise'},
   {s:'atv',t:'hmi',c:'ot',p:'intern',d:'Live-Werte, Bedienung, Alarme'},
-  {s:'atv',t:'crot',c:'ot',p:'OPC UA oder MQTT (offen)',d:'Variante A: Crosser OT abonniert atvise per OPC UA. Variante B: atvise publiziert per MQTT (connect X).',dc:'ot-telemetry-mqtt, ot-alarm-mqtt',lab:'OPC UA oder MQTT?',lx:430,ly:444},
-  {s:'energy',t:'crot',c:'ot',p:'Modbus',d:'Polling',lab:'Modbus'},
-  {s:'emb',t:'crot',c:'ot',xm:290,ty:12,p:'UDP / TCP',d:'Empfang (Receive)'},
+  {s:'atv',t:'crot',c:'ot',p:'OPC UA oder MQTT (offen)',d:'Variante A: Crosser OT abonniert atvise per OPC UA. Variante B: atvise publiziert per MQTT (connect X).',dc:'ot-telemetry-mqtt, ot-alarm-mqtt',lab:'OPC UA oder MQTT?',lx:430,ly:510},
+  {s:'energy',t:'atv',c:'ot',p:'Modbus',d:'Polling durch atvise (Modbus-Treiber, z. B. connect X)'},
+  {s:'emb',t:'atv',c:'ot',xm:290,ty:12,p:'UDP / TCP',d:'Empfang in atvise; Treiber bzw. Skript für das Protokoll prüfen'},
   {s:'crot',t:'emqxot',c:'ot',p:'MQTT',d:'Crosser OT publiziert an das OT-Gateway',lab:'MQTT'},
   {s:'emqxit',t:'emqx',c:'tr',xm:812,ty:-12,p:'sMQTT (TLS)',d:'Bridge zum Cloud-Broker; 24 h Puffer bei Leitungsausfall'},
   {s:'emqxot',t:'emqx',c:'tr',xm:800,ty:12,p:'sMQTT (TLS)',d:'Bridge zum Cloud-Broker, getrennt vom IT-Pfad; 24 h Puffer'},
