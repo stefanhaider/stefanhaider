@@ -69,7 +69,7 @@ h1{font-weight:800;font-size:clamp(20px,2.2vw,28px);line-height:1.05;margin:0;ma
     <button type="button" id="fs" aria-pressed="false">Vollbild</button>
   </div>
   <div class="wrap">
-    <svg id="plan" viewBox="0 0 1800 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Netzplan Zielbild: Steuerungen liefern per OPC UA an atvise, atvise publiziert per MQTT an den Broker, Crosser in der DMZ sammelt OT-Daten sowie WMS- und CMMS-Daten und sendet per MQTTS an EMQX in der Cloud. Crosser Real-Time schreibt den Live-Zustand per PostgreSQL nach Lakebase, den die WERX Apps lesen. Crosser Ingest schreibt per Zerobus nach Databricks Bronze; dbt baut Silver, Gold und Live-Views, die WERX Analytics mit Omni nutzt; AI Agents schreiben Empfehlungen nach Lakebase für die WERX Apps."></svg>
+    <svg id="plan" viewBox="0 0 1800 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Netzplan Zielbild: Steuerungen liefern per OPC UA an atvise, atvise publiziert per MQTT an den Broker, Crosser in der DMZ sammelt OT-Daten sowie WMS- und CMMS-Daten und sendet per MQTTS an EMQX in der Cloud. Crosser Serving schreibt den Live-Zustand per PostgreSQL nach Lakebase, den die WERX Apps lesen. Crosser Ingest schreibt per Zerobus nach Databricks Bronze; dbt baut Silver, Gold und Live-Views, die WERX Analytics mit Omni nutzt; AI Agents schreiben Empfehlungen nach Lakebase für die WERX Apps."></svg>
     <div id="info" aria-live="polite"></div>
   </div>
 </main>
@@ -80,9 +80,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const LINES=[
   {c:'ot',n:'OT-Linie',d:'SPS → atvise → MQTT-Broker → Crosser'},
   {c:'it',n:'IT-Linie',d:'WMS und CMMS → Crosser, wie bisher'},
-  {c:'tr',n:'Transport-Linie',d:'Crosser → EMQX → Crosser Real-Time (Lakebase) bzw. Crosser Ingest (Zerobus)'},
-  {c:'an',n:'Analytics-Linie',d:'Lakebase (Live-Zustand, Agent-Empfehlungen) → WERX Apps · dbt: Bronze → Silver → Gold, Live-Views → WERX Analytics'}];
-const W={140:200,430:190,680:150,910:150,1130:140,1310:150,1505:150,1710:140},H=46;
+  {c:'tr',n:'Transport-Linie',d:'Crosser → EMQX → Crosser Serving (Lakebase) bzw. Crosser Ingest (Zerobus)'},
+  {c:'an',n:'Analytics-Linie',d:'Lakebase (Live-Zustand, Agent-Empfehlungen) → WERX Apps · dbt: Bronze → Silver → Gold; dbt-Modelle → WERX Analytics und AI Agents'}];
+const W={140:200,430:190,680:150,910:150,1130:140,1310:150,1525:140,1715:140},H=46;
 const N=[
   {id:'plc',x:140,y:110,t:'SPS / Steuerungen',s:'S7 · Beckhoff · CODESYS'},
   {id:'sorter',x:140,y:170,t:'Sorter · Shuttles',s:'Fördertechnik, Hubstationen'},
@@ -96,7 +96,7 @@ const N=[
   {id:'atv',x:430,y:230,t:'atvise SCADA',s:'OPC UA · Alarme · connect X'},
   {id:'mqtt',x:430,y:350,t:'MQTT Broker · UNS',s:'ISA-95 Topics · TLS'},
   {id:'cro',x:680,y:370,h:80,t:'Crosser Node',s:'Mapping · Puffer'},
-  {id:'crt',x:910,y:170,t:'Crosser Real-Time',s:'Aggregation · Upsert'},
+  {id:'crt',x:910,y:170,t:'Crosser Serving',s:'Aggregation · Upsert'},
   {id:'emqx',x:910,y:350,t:'EMQX',s:'Echtzeit-Bus · Cluster'},
   {id:'crc',x:910,y:540,t:'Crosser Ingest',s:'Zerobus-SDK-Modul'},
   {id:'zb',x:1130,y:540,t:'Zerobus Ingest',s:'Direkt in Delta'},
@@ -104,10 +104,10 @@ const N=[
   {id:'bronze',x:1310,y:300,t:'Bronze',s:'Rohdaten, unverändert'},
   {id:'silver',x:1310,y:420,t:'Silver',s:'dbt inkrementell · Dedupe'},
   {id:'gold',x:1310,y:540,t:'Gold',s:'dbt · KPIs · Metric Views'},
-  {id:'live',x:1505,y:300,t:'Live-Views',s:'dbt Views · Sekunden'},
-  {id:'agents',x:1505,y:235,t:'AI Agents',s:'Copilot · Empfehlungen'},
-  {id:'apps',x:1710,y:170,t:'WERX Apps',s:'Echtzeit-Apps'},
-  {id:'wan',x:1710,y:420,h:70,t:'WERX Analytics',s:'Dashboards mit Omni'}];
+  {id:'live',x:1525,y:300,t:'Live-Views',s:'dbt Views · Sekunden'},
+  {id:'agents',x:1525,y:235,t:'AI Agents',s:'Copilot · Empfehlungen'},
+  {id:'apps',x:1715,y:170,t:'WERX Apps',s:'Echtzeit-Apps'},
+  {id:'wan',x:1715,y:540,t:'WERX Analytics',s:'Dashboards mit Omni'}];
 N.forEach(n=>{n.w=W[n.x];n.h=n.h||H});
 const byId=Object.fromEntries(N.map(n=>[n.id,n]));
 const L=[
@@ -133,10 +133,10 @@ const L=[
   {s:'silver',t:'gold',c:'an',p:'dbt',d:'Durchsatz, Verfügbarkeit, MTBF/MTTR, Durchlaufzeit, Metric Views'},
   {s:'bronze',t:'live',c:'an',dash:1,p:'dbt View (bei Abfrage)',d:'Frischer Rand seit dem letzten dbt-Lauf, dedupliziert im kleinen Zeitfenster',lab:'Rand'},
   {s:'silver',t:'live',c:'an',dash:1,xm:1408,ty:12,p:'dbt View (bei Abfrage)',d:'Materialisierte Historie bis zum Wasserstand'},
-  {s:'live',t:'wan',c:'an',dash:1,xm:1605,ty:-22,p:'Omni · SQL Warehouse (Live)',d:'Live-Dashboards: Aktualität P99 < 5 s plus Abfragezeit'},
-  {s:'gold',t:'wan',c:'an',sy:-12,xm:1425,p:'Omni · SQL Warehouse',d:'Analytics-Dashboards, Rechte aus Unity Catalog',lab:'SQL',lx:1530,ly:411},
-  {s:'live',t:'agents',c:'an',p:'SQL / Metric Views',d:'Agents lesen Live-Views und Gold, schreiben nie in die OT'},
-  {s:'agents',t:'lake',c:'an',pts:[[1430,235],[1405,235],[1405,182],[1387,182]],p:'PostgreSQL (Insert)',d:'Empfehlungen mit Begründung für die WERX Apps; der Mensch entscheidet'}];
+  {s:'live',t:'wan',c:'an',dash:1,xm:1625,ty:-12,p:'dbt-Views · Omni · SQL Warehouse',d:'Live-Dashboards: Aktualität P99 < 5 s plus Abfragezeit'},
+  {s:'gold',t:'wan',c:'an',p:'dbt-Modelle · Omni · SQL Warehouse',d:'Gold nur über dbt-Modelle, Rechte aus Unity Catalog',lab:'dbt-Modelle'},
+  {s:'gold',t:'agents',c:'an',pts:[[1385,528],[1432,528],[1432,247],[1457,247]],p:'dbt-Modelle (Gold, Metric Views)',d:'Agents lesen Gold nur über dbt-Modelle und schreiben nie in die OT'},
+  {s:'agents',t:'lake',c:'an',pts:[[1455,235],[1405,235],[1405,182],[1387,182]],p:'PostgreSQL (Insert)',d:'Empfehlungen mit Begründung für die WERX Apps; der Mensch entscheidet'}];
 L.forEach((l,i)=>l.i=i);
 
 function route(l){
@@ -158,12 +158,12 @@ LINES.forEach(o=>defs.append('marker').attr('id','ar-'+o.c).attr('viewBox','0 0 
 // Zonen
 const Z=[{x:20,y:50,w:240,h:390,t:'OT · Level 0–2'},{x:20,y:465,w:240,h:150,t:'IT-Systeme'},
   {x:320,y:50,w:220,h:340,t:'Edge · Level 3'},{x:600,y:50,w:160,h:580,t:'DMZ'},
-  {x:820,y:50,w:180,h:580,t:'Cloud-Messaging'},{x:1040,y:50,w:560,h:580,t:'Databricks'},{x:1630,y:50,w:160,h:580,t:'WERX Platform'}];
+  {x:820,y:50,w:180,h:580,t:'Cloud-Messaging'},{x:1040,y:50,w:575,h:580,t:'Databricks'},{x:1635,y:50,w:160,h:580,t:'WERX Platform'}];
 const gz=svg.append('g');
 gz.selectAll('rect').data(Z).join('rect').attr('class','zone').attr('rx',10)
   .attr('x',d=>d.x).attr('y',d=>d.y).attr('width',d=>d.w).attr('height',d=>d.h);
 gz.selectAll('text').data(Z).join('text').attr('class','zt').attr('x',d=>d.x+14).attr('y',d=>d.y+22).text(d=>d.t);
-[[20,760,'On-Prem'],[820,1790,'Cloud']].forEach(([a,b,t])=>{
+[[20,760,'On-Prem'],[820,1795,'Cloud']].forEach(([a,b,t])=>{
   gz.append('path').attr('class','br').attr('fill','none').attr('d',`M${a},40V30H${b}V40`);
   gz.append('text').attr('class','bt').attr('x',a).attr('y',22).text(t);
 });
@@ -173,8 +173,8 @@ gz.selectAll('text').data(Z).join('text').attr('class','zt').attr('x',d=>d.x+14)
   if(i)gz.append('text').attr('class','bt').attr('x',x).attr('y',668).attr('text-anchor','middle').text('nur raus');
 });
 const uc=gz.append('g').attr('class','uc');
-uc.append('rect').attr('x',1060).attr('y',88).attr('width',520).attr('height',34).attr('rx',6);
-uc.append('text').attr('class','ns').attr('x',1320).attr('y',110).attr('text-anchor','middle').text('Unity Catalog · Rechte · Lineage · Audit für alle Tabellen');
+uc.append('rect').attr('x',1060).attr('y',88).attr('width',535).attr('height',34).attr('rx',6);
+uc.append('text').attr('class','ns').attr('x',1327).attr('y',110).attr('text-anchor','middle').text('Unity Catalog · Rechte · Lineage · Audit für alle Tabellen');
 
 // Linien
 const gl=svg.append('g');
