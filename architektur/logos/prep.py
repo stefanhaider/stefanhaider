@@ -11,4 +11,5 @@ for y in range(im.height):
         elif m > 200 and max(r, g, b) - m < 20: px[x, y] = (r, g, b, int((255 - m) / 55 * 255))
 im = im.crop(im.getbbox())
 out = Image.new('RGBA', (im.width + 16, im.height + 16), (0, 0, 0, 0)); out.paste(im, (8, 8))
+out.thumbnail((800, 800))
 out.save(f'logos/{name}.png'); print(name, out.size)
