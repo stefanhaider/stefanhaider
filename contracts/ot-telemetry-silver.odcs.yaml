@@ -1,0 +1,98 @@
+# Data Contract: Silver-Tabelle OT-Telemetrie in Databricks
+# Aus Bronze per Lakeflow Declarative Pipeline: dedupliziert, typisiert, mit Asset-Kontext
+apiVersion: v3.2.0
+kind: DataContract
+id: ot-telemetry-silver
+name: OT-Telemetrie Silver
+version: 1.0.0
+status: draft
+domain: intralogistik
+tenant: werk1
+tags: [ot, telemetry, silver, databricks]
+
+description:
+  purpose: Bereinigte, eindeutige Telemetrie als Basis für Gold-KPIs und Analysen.
+  usage: Lesen für Analysen, Data Science und Gold-Pipelines. Join auf Asset-Stammdaten über asset_id.
+  limitations: Werte mit quality = bad sind enthalten und müssen bei Aggregationen gefiltert werden.
+  authoritativeDefinitions:
+    - {type: implementation, url: "./ot-telemetry-bronze.odcs.yaml", description: "Quelle Bronze"}
+
+servers:
+  - id: databricks-prod
+    server: databricks-prod
+    type: databricks
+    environment: prod
+    host: dbc-example.cloud.databricks.com
+    catalog: intralogistik
+    schema: silver
+
+schema:
+  - id: ot_telemetry
+    name: ot_telemetry
+    physicalName: intralogistik.silver.ot_telemetry
+    physicalType: table
+    description: Eine Zeile pro eindeutigem Messwert (dedupliziert über event_id).
+    dataGranularityDescription: Eine Zeile pro Datenpunkt und source_ts.
+    customProperties:
+      - {property: clusterBy, value: [asset_id, source_ts]}
+    context:
+      instructions: >
+        Für Zeitreihen immer source_ts verwenden, nicht ingest_ts. Für KPIs nur quality = 'good'
+        berücksichtigen. Bereiche und Assets über site, area, line, asset_id filtern.
+      constraints:
+        - {constraint: "Keine Summen über value_num verschiedener Datenpunkte bilden; Einheiten unterscheiden sich."}
+    properties:
+      - {id: event_id, name: event_id, logicalType: string, physicalType: STRING, required: true, unique: true, primaryKey: true, primaryKeyPosition: 1,
+         quality: [{id: no_duplicates, metric: duplicateValues, mustBe: 0, dimension: uniqueness, severity: error}]}
+      - {id: site, name: site, logicalType: string, physicalType: STRING, required: true, semanticType: dimension}
+      - {id: area, name: area, logicalType: string, physicalType: STRING, required: true, semanticType: dimension}
+      - {id: line, name: line, logicalType: string, physicalType: STRING, required: true, semanticType: dimension}
+      - {id: asset_id, name: asset_id, logicalType: string, physicalType: STRING, required: true, semanticType: dimension, criticalDataElement: true,
+         relationships: [{to: dim_asset.asset_id}]}
+      - {id: asset_type, name: asset_type, logicalType: string, physicalType: STRING, required: false, semanticType: dimension,
+         description: "Objekttyp aus dem atvise-Modell, z. B. Shuttle, Foerderer, Sorter.",
+         transformSourceObjects: [intralogistik.silver.dim_asset], transformDescription: "Join über asset_id."}
+      - {id: datapoint, name: datapoint, logicalType: string, physicalType: STRING, required: true}
+      - {id: value_num, name: value_num, logicalType: number, physicalType: DOUBLE, required: false, semanticType: measure}
+      - {id: value_bool, name: value_bool, logicalType: boolean, physicalType: BOOLEAN, required: false}
+      - {id: value_str, name: value_str, logicalType: string, physicalType: STRING, required: false}
+      - {id: unit, name: unit, logicalType: string, physicalType: STRING, required: false}
+      - {id: quality, name: quality, logicalType: string, physicalType: STRING, required: true,
+         enum: [{value: good}, {value: uncertain}, {value: bad}]}
+      - {id: source_ts, name: source_ts, logicalType: timestamp, physicalType: TIMESTAMP, required: true, criticalDataElement: true}
+      - {id: ingest_ts, name: ingest_ts, logicalType: timestamp, physicalType: TIMESTAMP, required: true}
+    quality:
+      - {id: unknown_assets, type: sql, dimension: consistency, severity: warning,
+         description: "Alle asset_id existieren in den Asset-Stammdaten.",
+         query: "SELECT COUNT(*) FROM intralogistik.silver.ot_telemetry t LEFT ANTI JOIN intralogistik.silver.dim_asset a USING (asset_id) WHERE t.source_ts > current_timestamp() - INTERVAL 1 DAY",
+         mustBe: 0}
+  - id: dim_asset
+    name: dim_asset
+    physicalName: intralogistik.silver.dim_asset
+    physicalType: table
+    description: Asset-Stammdaten, exportiert aus dem atvise-Objektmodell.
+    properties:
+      - {id: dim_asset_id, name: asset_id, logicalType: string, physicalType: STRING, required: true, primaryKey: true, primaryKeyPosition: 1, unique: true}
+      - {id: dim_asset_type, name: asset_type, logicalType: string, physicalType: STRING, required: true}
+      - {id: dim_area, name: area, logicalType: string, physicalType: STRING, required: true}
+      - {id: dim_line, name: line, logicalType: string, physicalType: STRING, required: true}
+      - {id: dim_description, name: description, logicalType: string, physicalType: STRING, required: false}
+
+slaProperties:
+  - {property: latency, value: 60, unit: s, description: "Von source_ts bis in Silver verfügbar, P95 (kontinuierliche Pipeline)."}
+  - {property: retention, value: 10, unit: y}
+  - {property: frequency, value: continuous}
+
+team:
+  name: Datenplattform-Team
+  members:
+    - {username: data-platform-owner, role: owner}
+    - {username: data-steward-ot, role: data steward}
+
+roles:
+  - {role: silver-read, access: read, description: "Analysten, Data Science, Gold-Pipelines."}
+
+support:
+  - {channel: datenplattform, tool: teams, scope: issues}
+
+contractCreatedTs: "2026-12-01T00:00:00Z"

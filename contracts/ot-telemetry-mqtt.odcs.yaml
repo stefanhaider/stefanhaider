@@ -1,0 +1,241 @@
+# Data Contract: OT-Telemetrie als MQTT-Payload (UNS)
+# Quelle: atvise SCADA (MQTT über atvise connect X) -> MQTT-Broker on-prem -> Crosser -> EMQX
+apiVersion: v3.2.0
+kind: DataContract
+id: ot-telemetry-mqtt
+name: OT-Telemetrie (MQTT UNS)
+version: 1.0.0
+status: draft
+domain: intralogistik
+tenant: werk1
+tags: [ot, telemetry, mqtt, uns]
+
+description:
+  purpose: >
+    Zyklische bzw. änderungsbasierte Prozesswerte der Intralogistikanlage
+    (Förderer, Shuttles, Sorter, Energie) für Echtzeit-Abnehmer und Databricks.
+  usage: >
+    Abonnieren über Topic-Wildcards, z. B. firma/werk1/lager/shuttle/#.
+    Eine Nachricht enthält genau einen Datenpunkt.
+  limitations: >
+    Zustellung mindestens einmal (QoS 1): Duplikate sind möglich und werden über
+    event_id dedupliziert. Keine Historie im Broker, nur der letzte Wert (retained).
+    Keine hochfrequenten Diagnosedaten (eigener Contract).
+
+servers:
+  - id: uns-onprem
+    server: mqtt-uns-werk1
+    type: custom
+    environment: prod
+    description: MQTT-Broker on-prem (Unified Namespace), Publisher ist atvise.
+    host: mqtt.werk1.local
+    port: 8883
+    format: json
+    encoding: UTF-8
+    customProperties:
+      - property: protocol
+        value: mqtts
+      - property: topicPattern
+        value: "{enterprise}/{site}/{area}/{line}/{asset}/{datapoint}"
+      - property: qos
+        value: 1
+      - property: retain
+        value: true
+  - id: emqx-cloud
+    server: emqx-cloud
+    type: custom
+    environment: prod
+    description: EMQX-Cluster in der Cloud, gespiegelt durch Crosser.
+    host: emqx.example.cloud
+    port: 8883
+    format: json
+    encoding: UTF-8
+    customProperties:
+      - property: protocol
+        value: mqtts
+      - property: qos
+        value: 1
+
+schema:
+  - id: telemetry_message
+    name: telemetry_message
+    physicalName: "{enterprise}/{site}/{area}/{line}/{asset}/{datapoint}"
+    physicalType: topic
+    businessName: Telemetrie-Nachricht
+    description: Ein Prozesswert eines Datenpunkts mit Quell-Zeitstempel und Qualität.
+    dataGranularityDescription: Eine Nachricht pro Wertänderung und Datenpunkt.
+    properties:
+      - id: event_id
+        name: event_id
+        logicalType: string
+        logicalTypeOptions:
+          pattern: "^[0-9a-f]{32}$"
+        required: true
+        description: >
+          Deterministische ID, von Crosser gebildet als MD5 aus topic, source_ts und Wert.
+          Gleiche Nachricht ergibt gleiche ID, damit Silver deduplizieren kann.
+        criticalDataElement: true
+        examples: ["3f2a9c0d6e1b4a7f8c5d2e9b0a1f4c3d"]
+      - id: schema_version
+        name: schema_version
+        logicalType: string
+        required: true
+        description: Version dieses Contracts, mit der die Nachricht erzeugt wurde.
+        examples: ["1.0.0"]
+      - id: topic
+        name: topic
+        logicalType: string
+        logicalTypeOptions:
+          pattern: "^[a-z0-9_-]+(/[a-z0-9_-]+){5}$"
+        required: true
+        description: Vollständiges MQTT-Topic nach ISA-95.
+        examples: ["firma/werk1/lager/shuttle/gasse03/stoercode"]
+      - id: site
+        name: site
+        logicalType: string
+        required: true
+        semanticType: dimension
+        description: Standort (2. Topic-Ebene).
+        examples: ["werk1"]
+      - id: area
+        name: area
+        logicalType: string
+        required: true
+        semanticType: dimension
+        description: Bereich bzw. Gewerk (3. Ebene).
+        examples: ["lager"]
+      - id: line
+        name: line
+        logicalType: string
+        required: true
+        semanticType: dimension
+        description: Anlage oder Linie (4. Ebene).
+        examples: ["shuttle"]
+      - id: asset_id
+        name: asset_id
+        logicalType: string
+        required: true
+        semanticType: dimension
+        description: Asset-ID aus dem atvise-Objektmodell (5. Ebene).
+        criticalDataElement: true
+        examples: ["gasse03"]
+      - id: datapoint
+        name: datapoint
+        logicalType: string
+        required: true
+        description: Name des Datenpunkts (6. Ebene).
+        examples: ["stoercode"]
+      - id: value_type
+        name: value_type
+        logicalType: string
+        required: true
+        description: Bestimmt, welches value_*-Feld befüllt ist.
+        enum:
+          - value: number
+          - value: boolean
+          - value: string
+      - id: value_num
+        name: value_num
+        logicalType: number
+        required: false
+        semanticType: measure
+        description: Numerischer Wert, gesetzt wenn value_type = number.
+        examples: [4711]
+      - id: value_bool
+        name: value_bool
+        logicalType: boolean
+        required: false
+        description: Boolescher Wert, gesetzt wenn value_type = boolean.
+      - id: value_str
+        name: value_str
+        logicalType: string
+        required: false
+        description: Textwert, gesetzt wenn value_type = string.
+      - id: unit
+        name: unit
+        logicalType: string
+        required: false
+        description: Einheit nach UCUM bzw. wie im atvise-Objekttyp gepflegt.
+        examples: ["A", "m/s", "1/h"]
+      - id: quality
+        name: quality
+        logicalType: string
+        required: true
+        description: Aus dem OPC-UA-StatusCode abgeleitete Qualität.
+        enum:
+          - value: good
+          - value: uncertain
+          - value: bad
+      - id: status_code
+        name: status_code
+        logicalType: integer
+        required: false
+        description: Original-OPC-UA-StatusCode.
+      - id: source_ts
+        name: source_ts
+        logicalType: timestamp
+        logicalTypeOptions:
+          format: "yyyy-MM-dd'T'HH:mm:ss.SSSX"
+          timezone: true
+        required: true
+        description: OPC-UA-SourceTimestamp (UTC). Fachlich maßgeblicher Zeitpunkt.
+        criticalDataElement: true
+        examples: ["2026-12-01T09:41:12.345Z"]
+      - id: server_ts
+        name: server_ts
+        logicalType: timestamp
+        required: false
+        description: Zeitpunkt, an dem atvise den Wert empfangen hat (UTC).
+      - id: gateway_ts
+        name: gateway_ts
+        logicalType: timestamp
+        required: true
+        description: Zeitpunkt, an dem Crosser on-prem die Nachricht verarbeitet hat (UTC).
+    quality:
+      - id: value_matches_type
+        type: text
+        dimension: conformity
+        severity: error
+        description: Genau das value_*-Feld ist befüllt, das value_type angibt.
+      - id: source_ts_plausible
+        type: text
+        dimension: accuracy
+        severity: warning
+        description: source_ts liegt höchstens 5 Sekunden nach gateway_ts (Uhrzeit-Drift prüfen, NTP).
+
+slaProperties:
+  - property: latency
+    value: 1
+    unit: s
+    description: Von source_ts bis Verfügbarkeit in EMQX (Cloud), P95.
+  - property: frequency
+    value: change-based
+    description: Publikation bei Wertänderung mit Deadband laut atvise-Objekttyp.
+  - property: retention
+    value: 0
+    unit: d
+    description: Keine Historie im Broker; nur der letzte Wert pro Topic (retained).
+
+team:
+  name: OT-Team Werk 1
+  description: Verantwortlich für atvise-Objektmodell, Datenpunkte und Topics.
+  members:
+    - username: ot-owner
+      role: owner
+    - username: data-steward-ot
+      role: data steward
+
+roles:
+  - role: uns-read
+    access: read
+    description: Abonnieren aller Topics unter firma/werk1/#.
+  - role: uns-publish-atvise
+    access: write
+    description: Nur atvise darf Telemetrie-Topics publizieren.
+
+support:
+  - channel: ot-datenplattform
+    tool: teams
+    scope: issues
+
+contractCreatedTs: "2026-12-01T00:00:00Z"

@@ -1,0 +1,83 @@
+# Data Contract: Alarme und Zustandswechsel als MQTT-Payload (UNS)
+# Quelle: atvise-Alarmsystem -> MQTT-Broker on-prem -> Crosser -> EMQX
+apiVersion: v3.2.0
+kind: DataContract
+id: ot-alarm-mqtt
+name: OT-Alarme (MQTT UNS)
+version: 1.0.0
+status: draft
+domain: intralogistik
+tenant: werk1
+tags: [ot, alarm, event, mqtt, uns]
+
+description:
+  purpose: Alarme, Quittierungen und Zustandswechsel aus atvise für Verfügbarkeit, MTBF/MTTR und Störungsanalysen.
+  usage: Abonnieren über firma/werk1/+/+/+/alarm. Jede Zustandsänderung eines Alarms ist eine eigene Nachricht.
+  limitations: Zustellung mindestens einmal (QoS 1), Deduplizierung über event_id. Nicht retained.
+
+servers:
+  - id: uns-onprem
+    server: mqtt-uns-werk1
+    type: custom
+    environment: prod
+    host: mqtt.werk1.local
+    port: 8883
+    format: json
+    encoding: UTF-8
+    customProperties:
+      - property: topicPattern
+        value: "{enterprise}/{site}/{area}/{line}/{asset}/alarm"
+      - property: qos
+        value: 1
+      - property: retain
+        value: false
+
+schema:
+  - id: alarm_message
+    name: alarm_message
+    physicalName: "{enterprise}/{site}/{area}/{line}/{asset}/alarm"
+    physicalType: topic
+    businessName: Alarm-Ereignis
+    description: Eine Zustandsänderung eines Alarms (kommt, geht, quittiert).
+    dataGranularityDescription: Eine Nachricht pro Zustandsänderung und Alarm.
+    properties:
+      - {id: event_id, name: event_id, logicalType: string, required: true, criticalDataElement: true,
+         description: "Deterministische ID (MD5 aus alarm_id, state, source_ts), gebildet von Crosser."}
+      - {id: schema_version, name: schema_version, logicalType: string, required: true, examples: ["1.0.0"]}
+      - {id: topic, name: topic, logicalType: string, required: true, examples: ["firma/werk1/lager/shuttle/gasse03/alarm"]}
+      - {id: site, name: site, logicalType: string, required: true, semanticType: dimension}
+      - {id: area, name: area, logicalType: string, required: true, semanticType: dimension}
+      - {id: line, name: line, logicalType: string, required: true, semanticType: dimension}
+      - {id: asset_id, name: asset_id, logicalType: string, required: true, semanticType: dimension, criticalDataElement: true}
+      - {id: alarm_id, name: alarm_id, logicalType: string, required: true, criticalDataElement: true,
+         description: "Eindeutige Kennung der Alarmdefinition in atvise.", examples: ["gasse03.lift.ueberlast"]}
+      - {id: alarm_text, name: alarm_text, logicalType: string, required: false, examples: ["Lift Überlast"]}
+      - {id: alarm_class, name: alarm_class, logicalType: string, required: true,
+         description: "Alarmklasse für die KPI-Berechnung.",
+         enum: [{value: stoerung, label: Störung}, {value: warnung, label: Warnung}, {value: meldung, label: Meldung}]}
+      - {id: priority, name: priority, logicalType: integer, required: false, logicalTypeOptions: {minimum: 1, maximum: 1000}}
+      - {id: state, name: state, logicalType: string, required: true,
+         enum: [{value: active, label: kommt}, {value: inactive, label: geht}, {value: acknowledged, label: quittiert}]}
+      - {id: error_code, name: error_code, logicalType: integer, required: false, description: "Störcode der Steuerung, falls vorhanden."}
+      - {id: acknowledged_by, name: acknowledged_by, logicalType: string, required: false, classification: internal,
+         description: "Benutzerkennung bei Quittierung. Personenbezogen: in Silver pseudonymisieren."}
+      - {id: source_ts, name: source_ts, logicalType: timestamp, required: true, criticalDataElement: true,
+         logicalTypeOptions: {timezone: true}, description: "Zeitpunkt der Zustandsänderung (UTC)."}
+      - {id: gateway_ts, name: gateway_ts, logicalType: timestamp, required: true}
+    quality:
+      - {id: alarm_state_sequence, type: text, dimension: consistency, severity: warning,
+         description: "Auf active folgt für dieselbe alarm_id immer inactive; Lücken deuten auf Nachrichtenverlust hin."}
+
+slaProperties:
+  - {property: latency, value: 1, unit: s, description: "Von source_ts bis EMQX, P95."}
+  - {property: frequency, value: event-based}
+
+team:
+  name: OT-Team Werk 1
+  members:
+    - {username: ot-owner, role: owner}
+
+support:
+  - {channel: ot-datenplattform, tool: teams, scope: issues}
+
+contractCreatedTs: "2026-12-01T00:00:00Z"
