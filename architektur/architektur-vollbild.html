@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zielbild Intralogistik</title>
+<title>Architektur Intralogistik</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -31,6 +31,8 @@ h1{font-weight:800;font-size:clamp(20px,2.2vw,28px);line-height:1.05;margin:0;ma
 .lines button[aria-pressed=true]{border-color:var(--ink)}
 .lines button:focus-visible,#fs:focus-visible{outline:3px solid var(--it);outline-offset:2px}
 #fs{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}.seg button{min-height:44px;min-width:86px;padding:6px 14px;border:0;background:var(--bg);color:var(--ink);font:800 14px Figtree,sans-serif;cursor:pointer}.seg button+button{border-left:2px solid var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.seg button:focus-visible{outline:3px solid var(--it);outline-offset:-3px}
+.neu rect{fill:var(--tr)}.neu text{font:800 11px Figtree,sans-serif;fill:#111418}
 .sw{flex:none;width:26px;height:7px;border-radius:4px}
 .wrap{position:relative;flex:1;min-height:420px;overflow:auto}
 .wrap svg{display:block;width:100%;height:100%;min-width:1250px;min-height:480px}
@@ -65,12 +67,13 @@ h1{font-weight:800;font-size:clamp(20px,2.2vw,28px);line-height:1.05;margin:0;ma
 <div class="stripe" aria-hidden="true"><i style="background:var(--ot)"></i><i style="background:var(--it)"></i><i style="background:var(--tr)"></i><i style="background:var(--an)"></i></div>
 <main id="stage">
   <div class="bar">
-    <h1>Zielbild Intralogistik <span style="font-weight:600;color:var(--mute);font-size:.7em">mit atvise</span></h1>
+    <h1>Datenarchitektur Intralogistik <span id="cap" style="font-weight:600;color:var(--mute);font-size:.7em"></span></h1>
+    <div class="seg" id="state" role="group" aria-label="Zustand"><button type="button" data-s="ist" aria-pressed="false">IST</button><button type="button" data-s="target" aria-pressed="false">TARGET</button></div>
     <div class="lines" id="lines"></div>
     <button type="button" id="fs" aria-pressed="false">Vollbild</button>
   </div>
   <div class="wrap">
-    <svg id="plan" viewBox="0 0 1800 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Netzplan: Im IT Network sammelt Crosser IT Daten aus MFC/Pick Center/WM (AMQP) und Oracle (SQL) für das Edge Gateway IT (EMQX); SAV publiziert direkt per MQTT an dieses Gateway. Im OT Network sammelt atvise alle Daten von Siemens PLC, Energy Meter und Embedded Controller; Crosser OT holt sie von atvise (OPC UA oder MQTT offen) und gibt sie an das Edge Gateway OT. Beide Gateways senden per sMQTT an den Cloud MQTT Broker (EMQX auf Azure). Crosser Serving schreibt den Live-Zustand per PostgreSQL nach Lakebase, den die WERX Apps lesen. Crosser Ingest schreibt per Zerobus ins Lakehouse; dbt-Projekte bauen dort die Gold-Modelle. Live-Views kombinieren Gold und Lakebase für WERX Analytics mit Omni."></svg>
+    <svg id="plan" viewBox="0 0 1800 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="IST-Netzplan ohne atvise: Im IT Network sammelt Crosser IT Daten aus MFC/Pick Center/WM (AMQP) und Oracle (SQL) für das Edge Gateway IT (EMQX); SAV publiziert direkt per MQTT an dieses Gateway. Im OT Network holt Crosser OT die Daten direkt von Siemens PLC (S7), Energy Meter (Modbus) und Embedded Controller (UDP/TCP) und gibt sie an das Edge Gateway OT. Beide Gateways senden per sMQTT an den Cloud MQTT Broker; der Cloud-Teil entspricht dem Zielbild." data-ist="IST-Netzplan ohne atvise: Im IT Network sammelt Crosser IT Daten aus MFC/Pick Center/WM (AMQP) und Oracle (SQL) für das Edge Gateway IT (EMQX); SAV publiziert direkt per MQTT an dieses Gateway. Im OT Network holt Crosser OT die Daten direkt von Siemens PLC (S7), Energy Meter (Modbus) und Embedded Controller (UDP/TCP) und gibt sie an das Edge Gateway OT. Beide Gateways senden per sMQTT an den Cloud MQTT Broker; der Cloud-Teil entspricht dem Zielbild." data-target="Netzplan: Im IT Network sammelt Crosser IT Daten aus MFC/Pick Center/WM (AMQP) und Oracle (SQL) für das Edge Gateway IT (EMQX); SAV publiziert direkt per MQTT an dieses Gateway. Im OT Network sammelt atvise alle Daten von Siemens PLC, Energy Meter und Embedded Controller; Crosser OT holt sie von atvise (OPC UA oder MQTT offen) und gibt sie an das Edge Gateway OT. Beide Gateways senden per sMQTT an den Cloud MQTT Broker (EMQX auf Azure). Crosser Serving schreibt den Live-Zustand per PostgreSQL nach Lakebase, den die WERX Apps lesen. Crosser Ingest schreibt per Zerobus ins Lakehouse; dbt-Projekte bauen dort die Gold-Modelle. Live-Views kombinieren Gold und Lakebase für WERX Analytics mit Omni."></svg>
     <div id="info" aria-live="polite"></div>
   </div>
 </main>
@@ -78,25 +81,37 @@ h1{font-weight:800;font-size:clamp(20px,2.2vw,28px);line-height:1.05;margin:0;ma
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LINES=[
-  {c:'ot',n:'OT-Linie',d:'PLC, Energy Meter, Embedded Controller → atvise → Crosser OT → Edge Gateway OT'},
-  {c:'it',n:'IT-Linie',d:'MFC/WM, Oracle → Crosser IT → Edge Gateway IT; SAV direkt an Edge Gateway IT'},
-  {c:'tr',n:'Transport-Linie',d:'Edge Gateways → sMQTT → Cloud MQTT Broker → Crosser Serving bzw. Crosser Ingest'},
-  {c:'an',n:'Analytics-Linie',d:'Lakebase → WERX Apps · Lakehouse (dbt) + Lakebase → Live-Views → WERX Analytics'}];
 const W={140:200,420:170,650:170,910:150,1130:140,1310:150,1530:150,1717:140},H=46;
-const N=[
+const STATE={
+  ist:{name:'IST',sub:'heute · ohne atvise',hint:'IST: Crosser OT sammelt direkt von PLC, Energy Meter und Embedded Controller · Taste T für Target, F für Vollbild',
+    ot:'Siemens PLC, Energy Meter, Embedded Controller → Crosser OT → Edge Gateway OT'},
+  target:{name:'Target',sub:'Zielbild · mit atvise',hint:'Target: atvise sammelt alle OT-Daten, Crosser OT holt sie per OPC UA oder MQTT · Taste I für IST, F für Vollbild',
+    ot:'PLC, Energy Meter, Embedded Controller → atvise → Crosser OT → Edge Gateway OT'}};
+const N_IT=[
   {id:'sav',x:140,y:110,t:'SAV',s:'Lagerautomation · MQTT'},
   {id:'mfc',x:140,y:170,t:'MFC / Pick Center / WM',s:'AMQP · RabbitMQ'},
   {id:'ora',x:140,y:230,t:'Oracle DB',s:'CILOG, WM, WS, TS · SQL/OAQ'},
   {id:'crit',x:420,y:170,t:'Crosser IT',s:'Data Collector'},
   {id:'emqxit',x:650,y:170,t:'Edge Gateway IT',s:'EMQX · 24 h Puffer'},
+];
+const N_OT={
+  ist:[
   {id:'plc',x:140,y:370,t:'Siemens PLC',s:'S7 · OPC UA geplant'},
   {id:'energy',x:140,y:440,t:'Energy Meter',s:'Modbus'},
   {id:'emb',x:140,y:510,t:'Embedded Controller',s:'UDP / TCP'},
-  {id:'atv',x:420,y:440,t:'atvise SCADA',s:'Collector für alle OT-Daten'},
-  {id:'hmi',x:650,y:440,t:'Leitstand',s:'atvise HMI im Browser'},
+  {id:'crot',x:420,y:440,t:'Crosser OT',s:'Data Collector'},
+  {id:'emqxot',x:650,y:440,t:'Edge Gateway OT',s:'EMQX · 24 h Puffer'},
+  ],
+  target:[
+  {id:'plc',x:140,y:370,t:'Siemens PLC',s:'S7 · OPC UA geplant'},
+  {id:'energy',x:140,y:440,t:'Energy Meter',s:'Modbus'},
+  {id:'emb',x:140,y:510,t:'Embedded Controller',s:'UDP / TCP'},
+  {id:'atv',neu:1,x:420,y:440,t:'atvise SCADA',s:'Collector für alle OT-Daten'},
+  {id:'hmi',neu:1,x:650,y:440,t:'Leitstand',s:'atvise HMI im Browser'},
   {id:'crot',x:420,y:570,t:'Crosser OT',s:'Mapping · event_id'},
   {id:'emqxot',x:650,y:570,t:'Edge Gateway OT',s:'EMQX · 24 h Puffer'},
+  ]};
+const N_CL=[
   {id:'crt',x:910,y:170,t:'Crosser Serving',s:'Aggregation · Upsert'},
   {id:'emqx',x:910,y:350,t:'Cloud MQTT Broker',s:'EMQX · Azure VM'},
   {id:'crc',x:910,y:540,t:'Crosser Ingest',s:'Zerobus-SDK-Modul'},
@@ -105,20 +120,30 @@ const N=[
   {id:'lh',x:1330,y:540,w:160,t:'Lakehouse',s:'dbt projects · SQL Endpoint'},
   {id:'live',x:1530,y:420,t:'Live-Views',s:'Gold + Lakebase'},
   {id:'apps',x:1717,y:170,t:'WERX Apps',s:'Echtzeit-Apps'},
-  {id:'wan',x:1717,y:420,t:'WERX Analytics',s:'Dashboards mit Omni'}];
-N.forEach(n=>{n.w=n.w||W[n.x];n.h=n.h||H});
-const byId=Object.fromEntries(N.map(n=>[n.id,n]));
-const L=[
+  {id:'wan',x:1717,y:420,t:'WERX Analytics',s:'Dashboards mit Omni'},
+];
+const L_IT=[
   {s:'sav',t:'emqxit',c:'it',xm:540,ty:-12,p:'MQTT',d:'SAV publiziert direkt an den lokalen EMQX (Edge Gateway IT), nicht über Crosser',lab:'MQTT',lx:400,ly:99},
   {s:'mfc',t:'crit',c:'it',p:'AMQP (RabbitMQ)',d:'Subscribe auf Queues/Exchanges, auch WM-MFC-Nachrichten',lab:'AMQP'},
   {s:'ora',t:'crit',c:'it',xm:290,ty:12,p:'SQL / OAQ',d:'Polling bzw. geplante Abfragen (CILOG, WM, WS, TS)'},
   {s:'crit',t:'emqxit',c:'it',p:'MQTT',d:'Crosser IT publiziert an das IT-Gateway',lab:'MQTT'},
+];
+const L_OT={
+  ist:[
+  {s:'plc',t:'crot',c:'ot',xm:290,ty:-12,p:'S7',d:'Polling bzw. Tag-Subscription durch Crosser (OPC UA geplant)'},
+  {s:'energy',t:'crot',c:'ot',p:'Modbus',d:'Polling durch Crosser'},
+  {s:'emb',t:'crot',c:'ot',xm:290,ty:12,p:'UDP / TCP',d:'Empfang (Receive) durch Crosser'},
+  {s:'crot',t:'emqxot',c:'ot',p:'MQTT',d:'Crosser OT publiziert an das OT-Gateway',lab:'MQTT'},
+  ],
+  target:[
   {s:'plc',t:'atv',c:'ot',xm:290,ty:-12,p:'S7 (OPC UA geplant)',d:'Polling bzw. Tag-Subscription durch atvise'},
   {s:'atv',t:'hmi',c:'ot',p:'intern',d:'Live-Werte, Bedienung, Alarme'},
   {s:'atv',t:'crot',c:'ot',p:'OPC UA oder MQTT (offen)',d:'Variante A: Crosser OT abonniert atvise per OPC UA. Variante B: atvise publiziert per MQTT (connect X).',dc:'ot-telemetry-mqtt, ot-alarm-mqtt',lab:'OPC UA oder MQTT?',lx:430,ly:510},
   {s:'energy',t:'atv',c:'ot',p:'Modbus',d:'Polling durch atvise (Modbus-Treiber, z. B. connect X)'},
   {s:'emb',t:'atv',c:'ot',xm:290,ty:12,p:'UDP / TCP',d:'Empfang in atvise; Treiber bzw. Skript für das Protokoll prüfen'},
   {s:'crot',t:'emqxot',c:'ot',p:'MQTT',d:'Crosser OT publiziert an das OT-Gateway',lab:'MQTT'},
+  ]};
+const L_CL=[
   {s:'emqxit',t:'emqx',c:'tr',xm:812,ty:-12,p:'sMQTT (TLS)',d:'Bridge zum Cloud-Broker; 24 h Puffer bei Leitungsausfall'},
   {s:'emqxot',t:'emqx',c:'tr',xm:800,ty:12,p:'sMQTT (TLS)',d:'Bridge zum Cloud-Broker, getrennt vom IT-Pfad; 24 h Puffer'},
   {s:'emqx',t:'crt',c:'tr',p:'MQTT Shared Subscription',d:'Echtzeit-Topics in Millisekunden bis unter 1 s',lab:'< 1 s',lx:946,ly:264},
@@ -129,9 +154,20 @@ const L=[
   {s:'crc',t:'zb',c:'tr',p:'gRPC · Protobuf · 443',d:'Stream mit OAuth M2M (Service Principal)',lab:'Zerobus'},
   {s:'zb',t:'lh',c:'tr',p:'Delta-Append',d:'Committed in Delta: P99 < 5 s ab source_ts (gemessen)',dc:'ot-telemetry-bronze',lab:'P99 < 5 s'},
   {s:'lh',t:'live',c:'an',xm:1425,ty:12,p:'Gold-Modelle über SQL Endpoint',d:'Intern Bronze → Silver → Gold mit dbt; nach außen geht nur Gold'},
-  {s:'live',t:'wan',c:'an',p:'Omni · SQL Warehouse',d:'Einzige Schnittstelle zu WERX Analytics; Aktualität Sekunden',lab:'SQL'}];
-L.forEach((l,i)=>l.i=i);
-
+  {s:'live',t:'wan',c:'an',p:'Omni · SQL Warehouse',d:'Einzige Schnittstelle zu WERX Analytics; Aktualität Sekunden',lab:'SQL'},
+];
+let timer=null;
+function render(st){
+  if(timer){timer.stop();timer=null}
+  d3.select('#plan').selectAll('*').remove();
+  const LINES=[{c:'ot',n:'OT-Linie',d:STATE[st].ot},{c:'it',n:'IT-Linie',d:'MFC/WM, Oracle → Crosser IT → Edge Gateway IT; SAV direkt an Edge Gateway IT'},
+    {c:'tr',n:'Transport-Linie',d:'Edge Gateways → sMQTT → Cloud MQTT Broker → Crosser Serving bzw. Crosser Ingest'},
+    {c:'an',n:'Analytics-Linie',d:'Lakebase → WERX Apps · Lakehouse (dbt) + Lakebase → Live-Views → WERX Analytics'}];
+  const N=[...N_IT,...N_OT[st],...N_CL].map(o=>({...o}));
+  N.forEach(n=>{n.w=n.w||W[n.x];n.h=n.h||H});
+  const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+  const L=[...L_IT,...L_OT[st],...L_CL].map(o=>({...o}));
+  L.forEach((l,i)=>l.i=i);
 function route(l){
   if(l.pts)return 'M'+l.pts.map(q=>q.join(',')).join('L');
   const a=byId[l.s],b=byId[l.t];
@@ -184,7 +220,7 @@ const dots=svg.append('g').attr('pointer-events','none').selectAll('circle').dat
   .attr('class','train').attr('r',3).attr('stroke',d=>`var(--${d.l.c})`);
 const place=t=>dots.each(function(d){const p=d.el.getPointAtLength((d.off*d.len+t*0.045)%d.len);this.setAttribute('cx',p.x);this.setAttribute('cy',p.y)});
 place(0);
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d3.timer(place);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=d3.timer(place);
 
 // Beschriftungen auf geraden Linien
 const glab=svg.append('g').attr('pointer-events','none');
@@ -203,13 +239,16 @@ const nodes=gn.selectAll('g').data(N).join('g').attr('class','node').attr('tabin
   .attr('transform',d=>`translate(${d.x-d.w/2},${d.y-d.h/2})`);
 nodes.append('rect').attr('width',d=>d.w).attr('height',d=>d.h).attr('rx',7);
 nodes.append('text').attr('class','nt').attr('x',d=>d.w/2).attr('y',d=>d.h/2-4).attr('text-anchor','middle').text(d=>d.t);
+const nb=nodes.filter(d=>d.neu).append('g').attr('class','neu').attr('transform',d=>`translate(${d.w-30},-9)`);
+nb.append('rect').attr('width',34).attr('height',18).attr('rx',9);
+nb.append('text').attr('x',17).attr('y',13).attr('text-anchor','middle').text('neu');
 nodes.append('text').attr('class','ns').attr('x',d=>d.w/2).attr('y',d=>d.h/2+12).attr('text-anchor','middle').text(d=>d.s);
 
 // Fokus und Detailpanel
 const info=document.getElementById('info');
 const nameOf=c=>LINES.find(o=>o.c===c).n;
 const flowLi=(l,dir)=>`<li><span class="sw" style="background:var(--${l.c})"></span><span>${dir==='in'?'von':'nach'} <b>${esc(byId[dir==='in'?l.s:l.t].t)}</b> · ${esc(l.p)}: ${esc(l.d)}</span></li>`;
-const DEFAULT=`<p>Box oder Linie berühren für Details · Taste F für Vollbild</p>`;
+const DEFAULT=`<p>${esc(STATE[st].hint)}</p>`;
 function focus(ls){
   if(!ls){paths.classed('dim',false);dots.classed('dim',false);glab.selectAll('g').classed('dim',false);nodes.classed('dim',false).classed('on',false);return}
   const ln=new Set(ls.map(l=>l.i)),nn=new Set(ls.flatMap(l=>[l.s,l.t]));
@@ -242,7 +281,26 @@ function showLine(c){
 btns.forEach(b=>b.addEventListener('click',()=>line===b.dataset.c?reset():showLine(b.dataset.c)));
 reset();
 
-const fl=document.getElementById('flows');if(fl)fl.innerHTML=L.map(l=>`<tr><td>${esc(byId[l.s].t)} → ${esc(byId[l.t].t)}</td><td>${esc(l.p)}</td><td>${esc(l.d)}</td><td>${esc(l.dc||'')}</td><td><span class="sw" style="display:inline-block;width:14px;height:6px;border-radius:3px;background:var(--${l.c});margin-right:6px;vertical-align:middle"></span>${esc(nameOf(l.c))}</td></tr>`).join('');
+
+}
+const sw=[...document.querySelectorAll('#state button')],cap=document.getElementById('cap');
+function setState(st,push){
+  if(!STATE[st])st='ist';
+  sw.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===st)));
+  cap.textContent=STATE[st].sub;
+  document.getElementById('plan').setAttribute('aria-label',st==='ist'?ARIA_IST:ARIA_T);
+  render(st);
+  if(push&&location.hash!=='#'+st){try{history.replaceState(null,'','#'+st)}catch(e){location.hash=st}}
+}
+const ARIA_IST=document.getElementById('plan').dataset.ist,ARIA_T=document.getElementById('plan').dataset.target;
+sw.forEach(b=>b.addEventListener('click',()=>setState(b.dataset.s,true)));
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea'))return;
+  if(e.key==='i'||e.key==='I')setState('ist',true);
+  if(e.key==='t'||e.key==='T')setState('target',true);
+});
+window.addEventListener('hashchange',()=>setState(location.hash.slice(1)));
+setState(location.hash.slice(1)||'ist');
 }
 </script>
 <script>
