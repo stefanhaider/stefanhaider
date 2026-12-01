@@ -12,7 +12,7 @@ tags: [ot, telemetry, silver, databricks]
 
 description:
   purpose: Bereinigte, eindeutige Telemetrie als Basis für Gold-KPIs und Analysen.
-  usage: Lesen für Analysen, Data Science und Gold-Pipelines. Join auf Asset-Stammdaten über asset_id.
+  usage: Nur Eingang für die dbt-Gold-Modelle. Konsumenten (WERX Analytics, Apps) lesen ausschließlich Gold.
   limitations: Werte mit quality = bad sind enthalten und müssen bei Aggregationen gefiltert werden.
   authoritativeDefinitions:
     - {type: implementation, url: "./ot-telemetry-bronze.odcs.yaml", description: "Quelle Bronze"}
@@ -90,7 +90,7 @@ team:
     - {username: data-steward-ot, role: data steward}
 
 roles:
-  - {role: silver-read, access: read, description: "Analysten, Data Science, Gold-Pipelines."}
+  - {role: silver-read, access: read, description: "Nur dbt-Service-Principal für die Gold-Modelle; kein Zugriff für Konsumenten."}
 
 support:
   - {channel: datenplattform, tool: teams, scope: issues}
