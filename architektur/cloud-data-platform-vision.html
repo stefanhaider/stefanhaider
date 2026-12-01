@@ -107,9 +107,9 @@ card('em',130,566,176,54,'meter',22,'Energy Meter · Modbus','Polling');
 card('emb',130,646,176,54,'chip',22,'Embedded Controller','UDP/TCP receive');
 card('crit',330,268,124,62,'crosser',22,'Data Collector','Crosser IT collects MFC/WM and Oracle');
 card('gwit',478,268,124,62,'emqx',22,'Edge Gateway','EMQX edge gateway (IT) with 24 h local buffer');
-card('crot',330,566,124,62,'crosser',22,st==='ist'?'Data Collector':'Mapping · event_id',st==='ist'?'Crosser OT collects PLC, energy meter and embedded controller':'Crosser OT consumes the UNS from atvise via MQTT, maps it to the data contracts and sets the event_id');
-if(st==='target')card('atv',330,488,124,54,'atvise',20,'SCADA · HMI','atvise collects all OT data via OPC UA, runs the control room and publishes it via MQTT as UNS');
-card('gwot',478,566,124,62,'emqx',22,'Edge Gateway','EMQX edge gateway (OT) with 24 h local buffer');
+card('crot',330,566,124,62,'crosser',22,st==='ist'?'Data Collector':'Mapping · event_id',st==='ist'?'Crosser OT collects PLC, energy meter and embedded controller':'Crosser OT subscribes to the UNS on the OT edge gateway, maps the data to the data contracts, sets the event_id and publishes the result back for the cloud');
+if(st==='target')card('atv',330,488,124,54,'atvise',20,'SCADA · HMI','atvise collects all OT data via OPC UA, runs the control room and publishes it via MQTT into the UNS on the OT edge gateway');
+card('gwot',478,566,124,62,'emqx',22,st==='ist'?'Edge Gateway':'UNS Broker · Gateway',st==='ist'?'EMQX edge gateway (OT) with 24 h local buffer':'EMQX edge gateway (OT): UNS broker for atvise and Crosser, 24 h local buffer, bridges only the curated topics to the cloud');
 card('brk',655,418,136,62,'emqx',22,'Cloud Broker','EMQX on an Azure VM, receives both gateways via sMQTT (TLS)');
 card('crs',655,250,136,62,'crosser',22,'Serving','Crosser Serving: aggregation and upsert into Lakebase');
 card('cri',655,600,136,62,'crosser',22,'Ingest','Crosser Ingest writes via the Zerobus SDK');
@@ -161,10 +161,11 @@ A([[Rr('plc'),486],[L('atv'),486]]);
 A([[Rr('em'),566],[240,566],[240,498],[L('atv'),498]]);
 A([[Rr('emb'),646],[252,646],[252,508],[L('atv'),508]]);
 txt(gL,243,472,'OPC UA',{fs:10.5,fw:800,c:C.mute,a:'middle'});
-A([[330,B('atv')],[330,T('crot')]]);
-txt(gL,338,529,'MQTT · UNS',{fs:10.5,fw:800,c:C.mute});
+A([[Rr('atv'),488],[478,488],[478,T('gwot')]]);
+txt(gL,435,482,'MQTT · UNS',{fs:10.5,fw:800,c:C.mute,a:'middle'});
 }
-A([[Rr('crot'),566],[L('gwot'),566]]);
+if(st==='ist')A([[Rr('crot'),566],[L('gwot'),566]]);
+else{A([[L('gwot'),556],[Rr('crot'),556]]);A([[Rr('crot'),576],[L('gwot'),576]]);}
 A([[Rr('gwit'),268],[556,268],[556,408],[L('brk'),408]]);
 badge('mqttlogo',556,336,12,'TLS');
 A([[Rr('gwot'),566],[556,566],[556,428],[L('brk'),428]]);
