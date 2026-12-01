@@ -97,14 +97,15 @@ td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top
 
 <section class="band" style="padding-top:0">
   <h2>Alle Datenflüsse</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>Von → Nach</th><th>Protokoll</th><th>Inhalt</th><th>Linie</th></tr></thead><tbody id="flows"></tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Von → Nach</th><th>Protokoll</th><th>Inhalt</th><th>Data Contract</th><th>Linie</th></tr></thead><tbody id="flows"></tbody></table></div>
 </section>
 
 <section class="band pr" style="padding-top:0">
   <div><h3>Eine Erfassung pro Steuerung</h3><p>Nur atvise spricht mit den SPSen. Leitstand und Cloud sehen denselben Wert mit demselben Zeitstempel aus demselben Asset-Modell.</p></div>
   <div><h3>Echtzeit über EMQX, Analyse über Zerobus</h3><p>Apps und Alarmierung lesen live aus EMQX. Databricks bekommt dieselben Daten per Zerobus für Historie, KPIs und ML.</p></div>
   <div><h3>Puffern und Duplikate einplanen</h3><p>Crosser puffert bei Leitungsausfall. MQTT mit QoS 1 und Zerobus liefern mindestens einmal; die event_id aus Crosser macht die Deduplizierung in Silver eindeutig.</p></div>
-  <div><h3>Atvise redundant betreiben</h3><p>Atvise ist jetzt Leitstand und Datenquelle zugleich. Redundanz, Lasttest und die Lizenz für zusätzliche Datenpunkte gehören zur Umstellung.</p></div>
+  <div><h3>Atvise redundant betreiben</h3><p>Atvise ist jetzt Leitstand und Datenquelle zugleich. Redundanz, Lasttest und die Lizenzen für zusätzliche Datenpunkte und atvise connect X (MQTT) gehören zur Umstellung.</p></div>
+  <div><h3>Payloads als Data Contracts</h3><p>Jede MQTT-Payload und jede Tabelle ist nach ODCS 3.2.0 beschrieben: Felder, Typen, Qualitätsregeln, SLAs und Verantwortliche. Die Contracts liegen im Repo unter contracts/.</p></div>
 </section>
 <p class="band note" style="padding-top:0">Systemnamen wie S7 oder Beckhoff sind Beispiele und durch eure tatsächlichen Systeme zu ersetzen.</p>
 
@@ -128,7 +129,7 @@ const N=[
   {id:'wms',x:140,y:525,t:'WMS / MFR',s:'Aufträge · Transporte'},
   {id:'erp',x:140,y:585,t:'ERP',s:'Artikel · Bestellungen'},
   {id:'hmi',x:430,y:110,t:'Leitstand',s:'atvise HMI im Browser'},
-  {id:'atv',x:430,y:230,t:'atvise SCADA',s:'OPC UA · Alarme · Archiv'},
+  {id:'atv',x:430,y:230,t:'atvise SCADA',s:'OPC UA · Alarme · connect X'},
   {id:'mqtt',x:430,y:350,t:'MQTT Broker · UNS',s:'ISA-95 Topics · TLS'},
   {id:'cro',x:680,y:370,h:80,t:'Crosser Node',s:'Mapping · Puffer'},
   {id:'rt',x:910,y:190,t:'Echtzeit-Abnehmer',s:'Apps · Alarmierung'},
@@ -147,7 +148,7 @@ const L=[
   {s:'sorter',t:'atv',c:'ot',xm:280,p:'OPC UA',d:'Durchsatz, Belegung, Störungen'},
   {s:'energy',t:'atv',c:'ot',p:'Modbus',d:'Leistung und Energie je Gewerk'},
   {s:'atv',t:'hmi',c:'ot',p:'intern',d:'Live-Werte, Bedienung, Alarme'},
-  {s:'atv',t:'mqtt',c:'ot',p:'MQTT Publish (QoS 1)',d:'Werte, Alarme, Zustände mit Quell-Zeitstempel',lab:'MQTT',lx:440,ly:294},
+  {s:'atv',t:'mqtt',c:'ot',p:'MQTT via atvise connect X (QoS 1)',d:'Werte, Alarme, Zustände mit Quell-Zeitstempel',dc:'ot-telemetry-mqtt, ot-alarm-mqtt',lab:'MQTT',lx:440,ly:294},
   {s:'scan',t:'mqtt',c:'ot',xm:300,p:'MQTT',d:'Behälter-ID, Gewicht (falls nicht über SPS)'},
   {s:'agv',t:'mqtt',c:'ot',p:'VDA 5050 / MQTT',d:'Position, Auftragsstatus, Akku'},
   {s:'mqtt',t:'cro',c:'ot',ty:-20,p:'MQTT Subscribe',d:'Crosser abonniert die freigegebenen Topics',lab:'MQTT'},
@@ -158,8 +159,8 @@ const L=[
   {s:'emqx',t:'rt',c:'tr',p:'MQTT',d:'Live-Daten in Millisekunden bis unter 1 s',lab:'< 1 s',lx:946,ly:274},
   {s:'emqx',t:'crc',c:'tr',p:'MQTT Shared Subscription',d:'Crosser Cloud konsumiert alle Daten-Topics'},
   {s:'crc',t:'zb',c:'tr',p:'gRPC · Protobuf · 443',d:'Stream mit OAuth M2M (Service Principal)',lab:'Zerobus'},
-  {s:'zb',t:'bronze',c:'tr',xm:1220,p:'Delta-Append',d:'In der Tabelle sichtbar nach ca. 5 s (P50)',lab:'≈ 5 s',lx:1214,ly:378,la:'end'},
-  {s:'bronze',t:'silver',c:'an',p:'Lakeflow Pipelines',d:'Parsen, Dedupe per event_id, Asset-Kontext'},
+  {s:'zb',t:'bronze',c:'tr',xm:1220,p:'Delta-Append',d:'In der Tabelle sichtbar nach ca. 5 s (P50)',dc:'ot-telemetry-bronze',lab:'≈ 5 s',lx:1214,ly:378,la:'end'},
+  {s:'bronze',t:'silver',c:'an',p:'Lakeflow Pipelines',d:'Parsen, Dedupe per event_id, Asset-Kontext',dc:'ot-telemetry-silver'},
   {s:'silver',t:'gold',c:'an',p:'Lakeflow Pipelines',d:'Durchsatz, Verfügbarkeit, MTBF/MTTR, Durchlaufzeit'},
   {s:'gold',t:'omni',c:'an',p:'SQL Warehouse',d:'Serverless, Rechte aus Unity Catalog',lab:'SQL'},
   {s:'omni',t:'users',c:'an',p:'Browser',d:'Dashboards und Self-Service'}];
@@ -256,7 +257,7 @@ function showNode(n){
 }
 function showLink(l){
   focus([l]);
-  info.innerHTML=`<h3>${esc(byId[l.s].t)} → ${esc(byId[l.t].t)}</h3><p>${esc(nameOf(l.c))} · ${esc(l.p)}</p><ul><li><span class="sw" style="background:var(--${l.c})"></span><span>${esc(l.d)}</span></li></ul>`;
+  info.innerHTML=`<h3>${esc(byId[l.s].t)} → ${esc(byId[l.t].t)}</h3><p>${esc(nameOf(l.c))} · ${esc(l.p)}</p><ul><li><span class="sw" style="background:var(--${l.c})"></span><span>${esc(l.d)}</span></li>${l.dc?`<li><span class="sw" style="background:var(--ink)"></span><span>Data Contract: <b>${esc(l.dc)}</b></span></li>`:''}</ul>`;
 }
 let line=null;
 function reset(){line=null;btns.forEach(b=>b.setAttribute('aria-pressed','false'));focus(null);info.innerHTML=DEFAULT}
@@ -275,7 +276,7 @@ function showLine(c){
 btns.forEach(b=>b.addEventListener('click',()=>line===b.dataset.c?reset():showLine(b.dataset.c)));
 reset();
 
-document.getElementById('flows').innerHTML=L.map(l=>`<tr><td>${esc(byId[l.s].t)} → ${esc(byId[l.t].t)}</td><td>${esc(l.p)}</td><td>${esc(l.d)}</td><td><span class="sw" style="display:inline-block;width:14px;height:6px;border-radius:3px;background:var(--${l.c});margin-right:6px;vertical-align:middle"></span>${esc(nameOf(l.c))}</td></tr>`).join('');
+document.getElementById('flows').innerHTML=L.map(l=>`<tr><td>${esc(byId[l.s].t)} → ${esc(byId[l.t].t)}</td><td>${esc(l.p)}</td><td>${esc(l.d)}</td><td>${esc(l.dc||'')}</td><td><span class="sw" style="display:inline-block;width:14px;height:6px;border-radius:3px;background:var(--${l.c});margin-right:6px;vertical-align:middle"></span>${esc(nameOf(l.c))}</td></tr>`).join('');
 }
 </script>
 </body>
