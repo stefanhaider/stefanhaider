@@ -39,7 +39,7 @@ svg text{font-family:Figtree,system-ui,sans-serif}
     <svg id="v" viewBox="0 0 1600 930" preserveAspectRatio="xMidYMid meet" role="img"
       aria-label="Cloud Data Platform: on premises, Crosser IT and Crosser OT collect data from SAV, MFC/WM, Oracle, Siemens PLC, energy meters and embedded controllers for the EMQX edge gateways, which send it via sMQTT to the cloud broker. On the hot path, Crosser Serving writes to Lakebase for WERX Apps. On the cold path, Crosser Ingest writes via Zerobus into the Databricks Lakehouse with dbt. Lakehouse and Lakebase exchange data in both directions; the SQL warehouse reads both for Omni Analytics. The TGW Data Manager manages and versions data contracts and data products."></svg>
   </div>
-  <p class="note">Logos: original files for TGW, WERX, Omni, Crosser, atvise, OPC UA, MQTT, EMQX, dbt, Oracle, Databricks Lakebase, Zerobus, Microsoft Azure, Microsoft Entra ID, Azure Cost Management, Azure Key Vault, Azure Monitor and Azure DevOps; Databricks, RabbitMQ and Siemens from Simple Icons (CC0). Data Manager logo redrawn; remaining Azure services as text.</p>
+  <p class="note">Logos: original files for TGW, WERX, Omni, Crosser, atvise, MQTT, EMQX, dbt, Oracle, Databricks Lakebase, Zerobus, Microsoft Azure, Microsoft Entra ID, Azure Cost Management, Azure Key Vault, Azure Monitor and Azure DevOps; Databricks, RabbitMQ and Siemens from Simple Icons (CC0). Data Manager logo redrawn; remaining Azure services as text.</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
@@ -107,9 +107,9 @@ card('em',130,566,176,54,'meter',22,'Energy Meter · Modbus','Polling');
 card('emb',130,646,176,54,'chip',22,'Embedded Controller','UDP/TCP receive');
 card('crit',330,268,124,62,'crosser',22,'Data Collector','Crosser IT collects MFC/WM and Oracle');
 card('gwit',478,268,124,62,'emqx',22,'Edge Gateway','EMQX edge gateway (IT) with 24 h local buffer');
-if(st==='ist')card('crot',330,566,124,62,'crosser',22,'Data Collector','Crosser OT collects PLC, energy meter and embedded controller');
-else card('atv',330,566,124,62,'atvise',22,'SCADA · HMI','atvise collects all OT data via OPC UA, runs the control room and publishes the data via MQTT into the UNS on the OT edge gateway');
-card('gwot',478,566,124,62,'emqx',22,'Edge Gateway',st==='ist'?'EMQX edge gateway (OT) with 24 h local buffer':'EMQX edge gateway (OT): MQTT broker for the UNS, 24 h local buffer');
+card('crot',330,566,124,62,'crosser',22,st==='ist'?'Data Collector':'Mapping · event_id',st==='ist'?'Crosser OT collects PLC, energy meter and embedded controller':'Crosser OT consumes the UNS from atvise via MQTT, maps it to the data contracts and sets the event_id');
+if(st==='target')card('atv',330,488,124,54,'atvise',20,'SCADA · HMI','atvise collects all OT data via OPC UA, runs the control room and publishes it via MQTT as UNS');
+card('gwot',478,566,124,62,'emqx',22,'Edge Gateway','EMQX edge gateway (OT) with 24 h local buffer');
 card('brk',655,418,136,62,'emqx',22,'Cloud Broker','EMQX on an Azure VM, receives both gateways via sMQTT (TLS)');
 card('crs',655,250,136,62,'crosser',22,'Serving','Crosser Serving: aggregation and upsert into Lakebase');
 card('cri',655,600,136,62,'crosser',22,'Ingest','Crosser Ingest writes via the Zerobus SDK');
@@ -157,13 +157,14 @@ A([[Rr('plc'),486],[240,486],[240,554],[L('crot'),554]]);
 A([[Rr('em'),566],[L('crot'),566]]);
 A([[Rr('emb'),646],[240,646],[240,578],[L('crot'),578]]);
 }else{
-A([[Rr('plc'),486],[240,486],[240,554],[L('atv'),554]]);
-A([[Rr('em'),566],[L('atv'),566]]);
-A([[Rr('emb'),646],[240,646],[240,578],[L('atv'),578]]);
-badge('opcua',240,520,11);
+A([[Rr('plc'),486],[L('atv'),486]]);
+A([[Rr('em'),566],[240,566],[240,498],[L('atv'),498]]);
+A([[Rr('emb'),646],[252,646],[252,508],[L('atv'),508]]);
+txt(gL,243,472,'OPC UA',{fs:10.5,fw:800,c:C.mute,a:'middle'});
+A([[330,B('atv')],[330,T('crot')]]);
+txt(gL,338,529,'MQTT · UNS',{fs:10.5,fw:800,c:C.mute});
 }
-if(st==='ist')A([[Rr('crot'),566],[L('gwot'),566]]);
-else{A([[Rr('atv'),566],[L('gwot'),566]]);badge('mqttlogo',404,540,10,'UNS');}
+A([[Rr('crot'),566],[L('gwot'),566]]);
 A([[Rr('gwit'),268],[556,268],[556,408],[L('brk'),408]]);
 badge('mqttlogo',556,336,12,'TLS');
 A([[Rr('gwot'),566],[556,566],[556,428],[L('brk'),428]]);
@@ -200,9 +201,9 @@ A([[Rr('werx'),264],[1430,264],[1430,404],[1470,404]],{dash:1,both:1});
 // Band: Plattform
 {const g=gB.append('g');g.append('rect').attr('x',28).attr('y',840).attr('width',1544).attr('height',62).attr('rx',14).attr('fill',C.col);
  logo(g,'azure',86,871,30,86);
- [['Microsoft Entra ID','entra'],['Cost Management','costmgmt'],['Azure Key Vault','keyvault'],['Azure Monitor','monitor'],['Microsoft Defender','defender'],['Azure DevOps','devops'],['Azure Policy','policy']].forEach(([n,k],i)=>{const p=g.append('g').attr('transform',`translate(${136+i*204},853)`);
-   p.append('rect').attr('width',190).attr('height',36).attr('rx',18).attr('fill',C.card).attr('stroke',C.cardb);
-   if(IMG[k]&&ICONONLY.includes(k)){logo(p,k,32,18,22);txt(p,52,23,n,{fs:12,fw:600})}else if(IMG[k])logo(p,k,95,18,24,160);else txt(p,95,23,n,{fs:12,fw:600,a:'middle'})})}
+ [['Microsoft Entra ID','entra'],['Cost Management','costmgmt'],['Azure Key Vault','keyvault'],['Azure Monitor','monitor'],['Azure DevOps','devops']].forEach(([n,k],i)=>{const p=g.append('g').attr('transform',`translate(${146+i*284},853)`);
+   p.append('rect').attr('width',264).attr('height',36).attr('rx',18).attr('fill',C.card).attr('stroke',C.cardb);
+   if(IMG[k]&&ICONONLY.includes(k)){const tw=n.length*6.6;logo(p,k,132-tw/2-14,18,22);txt(p,132-tw/2+6,23,n,{fs:12,fw:600})}else if(IMG[k])logo(p,k,95,18,24,160);else txt(p,95,23,n,{fs:12,fw:600,a:'middle'})})}
 }
 const sw=[...document.querySelectorAll('#state button')];
 function setState(st,push){if(st!=='target')st='ist';sw.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===st)));draw(st);

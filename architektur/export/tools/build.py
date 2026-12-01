@@ -115,6 +115,7 @@ def vsdx(tpl):
                 c += vcell('LinePattern', 0) + vcell('LineWeight', 0) + vcell('LineColorTrans', 1) + vcell('FillPattern', 0) + vcell('ShdwPattern', 0)
                 label = it.get('k') or 'logo'
                 shapes.append(f"<Shape ID='{sid}' NameU='Logo {escape(label)}.{sid}' Name='Logo {escape(label)}.{sid}' Type='Foreign' LineStyle='2' FillStyle='2' TextStyle='3'>{c}"
+                              f"<Section N='Geometry' IX='0'><Cell N='NoFill' V='1'/><Cell N='NoLine' V='1'/><Cell N='NoShow' V='0'/><Row T='RelMoveTo' IX='1'><Cell N='X' V='0'/><Cell N='Y' V='0'/></Row><Row T='RelLineTo' IX='2'><Cell N='X' V='1'/><Cell N='Y' V='0'/></Row><Row T='RelLineTo' IX='3'><Cell N='X' V='1'/><Cell N='Y' V='1'/></Row><Row T='RelLineTo' IX='4'><Cell N='X' V='0'/><Cell N='Y' V='1'/></Row><Row T='RelLineTo' IX='5'><Cell N='X' V='0'/><Cell N='Y' V='0'/></Row></Section>"
                               f"<ForeignData ForeignType='Bitmap' CompressionType='PNG'><Rel r:id='{rid}'/></ForeignData></Shape>")
             elif t in ('arrow', 'line'):
                 pts = it['pts'] if t == 'arrow' else [it['p1'], it['p2']]
