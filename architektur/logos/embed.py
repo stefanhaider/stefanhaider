@@ -6,5 +6,5 @@ img = {}
 for f in sorted(glob.glob('logos/*.png')):
     im = Image.open(f)
     img[os.path.splitext(os.path.basename(f))[0]] = {'src': 'data:image/png;base64,' + base64.b64encode(open(f, 'rb').read()).decode(), 'w': im.width, 'h': im.height}
-s = re.sub(r"const IMG=\{.*?\};\n", lambda m: 'const IMG=' + json.dumps(img) + ';\n', s, count=1, flags=re.S)
+s = re.sub(r"IMG=\{.*?\};\n", lambda m: 'IMG=' + json.dumps(img) + ';\n', s, count=1, flags=re.S)
 open(p, 'w').write(s); print('eingebettet:', ', '.join(img))
